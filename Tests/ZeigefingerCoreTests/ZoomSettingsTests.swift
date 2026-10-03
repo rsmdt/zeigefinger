@@ -52,3 +52,13 @@ import Testing
     #expect(zoom.lensShape == .roundedSquare)
     #expect(zoom.lensSize == ZoomSettings.lensSizeRange.upperBound)
 }
+
+@Test func magnifyingGlassIsTheDefaultLensEffect() {
+    #expect(ZoomSettings().lensEffect == .magnifyingGlass)
+    #expect(decodeSettings(#"{"zoom":{"level":3}}"#).zoom.lensEffect == .magnifyingGlass)
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"loupe"}}"#).zoom.lensEffect == .loupe)
+}
+
+@Test func lensEffectsAreListedPlainFirst() {
+    #expect(LensEffect.allCases == [.plain, .magnifyingGlass, .fisheye, .loupe])
+}
