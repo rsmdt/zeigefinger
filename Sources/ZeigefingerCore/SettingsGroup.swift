@@ -5,6 +5,7 @@ public enum SettingsGroup: CaseIterable, Sendable {
     case zoomMagnification
     case webcamCamera
     case webcamBubble
+    case hiding
 
     public func reset(_ settings: inout AppSettings) {
         let defaults = AppSettings()
@@ -23,6 +24,8 @@ public enum SettingsGroup: CaseIterable, Sendable {
         case .webcamBubble:
             settings.webcam.shape = defaults.webcam.shape
             settings.webcam.size = defaults.webcam.size
+        case .hiding:
+            settings.hiding = defaults.hiding
         }
     }
 }

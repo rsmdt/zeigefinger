@@ -8,6 +8,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         let highlightLayer: CALayer
         let followingLayers: [CALayer]
         let zoomLayer: CALayer
+        let fadingLayer: CALayer
     }
 
     private struct Configuration {
@@ -15,12 +16,15 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         var displayLinks: [CADisplayLink] = []
         var showsHighlight = false
         var zoomLevel: Double?
+        var hiding = HidingSettings()
     }
 
     private static let movementEvents: NSEvent.EventTypeMask = [
         .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged,
     ]
     private static let stillFramesBeforeSleep = 30
+    private static let hidingCheckInterval: TimeInterval = 0.2
+    private static let fadeDuration: CFTimeInterval = 0.3
 
     private let lock = NSLock()
     private var pendingConfiguration: Configuration?
@@ -32,6 +36,9 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     private var zoomFocus: [CGPoint?] = []
     private var stillFrames = 0
     private var isAwake = false
+    private var lastMovementTime = CACurrentMediaTime()
+    private var isFaded = false
+    private var hidingTimer: Timer?
 
     @MainActor private var monitors: [Any] = []
 
@@ -49,7 +56,13 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         installMonitors()
     }
 
-    @MainActor func configure(targets: [Target], screens: [NSScreen], showsHighlight: Bool, zoomLevel: Double?) {
+    @MainActor func configure(
+        targets: [Target],
+        screens: [NSScreen],
+        showsHighlight: Bool,
+        zoomLevel: Double?,
+        hiding: HidingSettings
+    ) {
         let displayLinks = screens.map { screen in
             let link = screen.displayLink(target: self, selector: #selector(tick))
             link.isPaused = true
@@ -60,7 +73,8 @@ final class PointerTracker: NSObject, @unchecked Sendable {
                 targets: targets,
                 displayLinks: displayLinks,
                 showsHighlight: showsHighlight,
-                zoomLevel: zoomLevel
+                zoomLevel: zoomLevel,
+                hiding: hiding
             )
         }
         perform(#selector(applyPendingConfiguration), on: renderThread, with: nil, waitUntilDone: false)
@@ -96,6 +110,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         next.displayLinks.forEach { $0.add(to: .current, forMode: .default) }
         configuration = next
         zoomFocus = Array(repeating: nil, count: next.targets.count)
+        setFaded(false)
         isAwake = false
         wake()
     }
@@ -103,6 +118,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     @objc private func wake() {
         guard !isAwake else { return }
         isAwake = true
+        stopHidingTimer()
         stillFrames = 0
         activeIndex = nil
         lastLocation = nil
@@ -113,6 +129,46 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         isAwake = false
         configuration.displayLinks.forEach { $0.isPaused = true }
         DispatchQueue.main.async { [weak self] in self?.installMonitors() }
+        startHidingTimer()
+    }
+
+    private func startHidingTimer() {
+        guard configuration.hiding.hidesWhenInactive, !isFaded, hidingTimer == nil else { return }
+        let timer = Timer(timeInterval: Self.hidingCheckInterval, repeats: true) { [weak self] _ in
+            self?.checkHiding()
+        }
+        RunLoop.current.add(timer, forMode: .default)
+        hidingTimer = timer
+    }
+
+    private func stopHidingTimer() {
+        hidingTimer?.invalidate()
+        hidingTimer = nil
+    }
+
+    private func checkHiding() {
+        let hiding = configuration.hiding
+        let shouldHide = hiding.shouldHide(
+            secondsSinceMovement: CACurrentMediaTime() - lastMovementTime,
+            isPointerHidden: hiding.hidesWhenPointerHidden ? SystemPointer.isHidden : nil
+        )
+        guard shouldHide else { return }
+        stopHidingTimer()
+        setFaded(true)
+    }
+
+    private func setFaded(_ faded: Bool) {
+        isFaded = faded
+        CATransaction.begin()
+        if faded {
+            CATransaction.setAnimationDuration(Self.fadeDuration)
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        for target in configuration.targets {
+            target.fadingLayer.opacity = faded ? 0 : 1
+        }
+        CATransaction.commit()
     }
 
     @objc private func tick() {
@@ -120,6 +176,8 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         let moved = location != lastLocation
         if moved {
             lastLocation = location
+            lastMovementTime = CACurrentMediaTime()
+            if isFaded { setFaded(false) }
             let index = DisplayCoordinates.indexOfScreen(
                 containing: location,
                 frames: configuration.targets.map(\.screenFrame)

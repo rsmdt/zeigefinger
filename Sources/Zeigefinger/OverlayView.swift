@@ -4,6 +4,7 @@ import ZeigefingerCore
 
 final class OverlayView: NSView {
     let zoomLayer = CALayer()
+    let highlightFadeLayer = CALayer()
     let spotlightLayer = SpotlightLayer()
     let rippleHostLayer = CALayer()
     let highlightLayer = CursorHighlightLayer()
@@ -16,10 +17,12 @@ final class OverlayView: NSView {
         zoomLayer.isHidden = true
         zoomLayer.contentsGravity = .resize
         zoomLayer.frame = bounds
+        highlightFadeLayer.frame = bounds
+        highlightFadeLayer.addSublayer(highlightLayer)
         layer?.addSublayer(zoomLayer)
         layer?.addSublayer(spotlightLayer)
         layer?.addSublayer(rippleHostLayer)
-        layer?.addSublayer(highlightLayer)
+        layer?.addSublayer(highlightFadeLayer)
     }
 
     required init?(coder: NSCoder) {
@@ -29,7 +32,7 @@ final class OverlayView: NSView {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
         let scale = window?.backingScaleFactor ?? 2
-        [zoomLayer, spotlightLayer, rippleHostLayer, highlightLayer].forEach { $0.contentsScale = scale }
+        [zoomLayer, highlightFadeLayer, spotlightLayer, rippleHostLayer, highlightLayer].forEach { $0.contentsScale = scale }
     }
 
     func apply(_ settings: AppSettings, spotlightGeometry: SpotlightGeometry) {

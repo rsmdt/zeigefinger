@@ -93,12 +93,14 @@ final class OverlayController {
                     screenFrame: screen.frame,
                     highlightLayer: entry.view.highlightLayer,
                     followingLayers: [entry.view.spotlightLayer],
-                    zoomLayer: entry.view.zoomLayer
+                    zoomLayer: entry.view.zoomLayer,
+                    fadingLayer: entry.view.highlightFadeLayer
                 )
             },
             screens: screens,
             showsHighlight: store.settings.highlightEnabled,
-            zoomLevel: store.settings.zoomEnabled ? store.settings.zoom.level : nil
+            zoomLevel: store.settings.zoomEnabled ? store.settings.zoom.level : nil,
+            hiding: store.settings.hiding
         )
     }
 

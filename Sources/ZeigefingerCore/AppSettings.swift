@@ -11,6 +11,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var webcam = WebcamSettings()
     public var zoomEnabled = false
     public var zoom = ZoomSettings()
+    public var hiding = HidingSettings()
 
     public init() {}
 
@@ -27,6 +28,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         webcam = (try? container.decodeIfPresent(WebcamSettings.self, forKey: .webcam)) ?? defaults.webcam
         zoomEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .zoomEnabled)) ?? defaults.zoomEnabled
         zoom = (try? container.decodeIfPresent(ZoomSettings.self, forKey: .zoom)) ?? defaults.zoom
+        hiding = (try? container.decodeIfPresent(HidingSettings.self, forKey: .hiding)) ?? defaults.hiding
     }
 
     public static func decoded(from data: Data?) -> AppSettings {

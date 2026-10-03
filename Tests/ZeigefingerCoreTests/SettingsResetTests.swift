@@ -16,6 +16,8 @@ private func customized() -> AppSettings {
     settings.webcam.shape = .roundedRectangle
     settings.webcam.size = 350
     settings.webcam.placement = BubblePlacement(displayID: 3, relativeX: 0, relativeY: 1)
+    settings.hiding.hidesWhenInactive = false
+    settings.hiding.delay = 8
     return settings
 }
 
@@ -45,6 +47,9 @@ private func customized() -> AppSettings {
             #expect(settings.webcam.shape == .circle)
             #expect(settings.webcam.size == 200)
             #expect(settings.webcam.cameraID == "camera-1")
+        case .hiding:
+            #expect(settings.hiding == HidingSettings())
+            #expect(settings.zoom == untouched.zoom)
         }
         #expect(settings.highlightEnabled == false)
         #expect(settings.webcam.placement == untouched.webcam.placement)
