@@ -24,8 +24,8 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "Ring.svg",
-          "name" : "Ring"
+          "image-name" : "Rays.svg",
+          "name" : "Rays"
         }
       ],
       "shadow" : {

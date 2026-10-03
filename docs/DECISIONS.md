@@ -63,7 +63,9 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 ## D9 — Icon Composer `.icon` app icon, compiled on every build
 
 - **Decision:** The app icon is `Resources/AppIcon.icon` (an Icon Composer document: `icon.json` plus
-  SVG layers): a white pointer in front of a yellow highlight ring on deep blue, with Liquid Glass.
+  SVG layers): our own drawing of a white pointer with yellow click rays on deep blue, with Liquid
+  Glass. It echoes the menu-bar SF Symbol `cursorarrow.rays`, which the SF Symbols license allows in the
+  interface but not in app icons.
   `just app` compiles it with `actool` into `Assets.car` and `AppIcon.icns`.
 - **Why:** The `.icon` format gives the macOS 26 glass treatment; with Xcode's toolchain (D7) `actool`
   is available, so only the source document is committed and the build stays reproducible.
