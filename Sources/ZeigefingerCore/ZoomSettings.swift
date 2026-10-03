@@ -17,7 +17,7 @@ public struct ZoomSettings: Codable, Equatable, Sendable {
     }
     public var mode: ZoomMode = .lens
     public var lensShape: LensShape = .circle
-    public var lensEffect: LensEffect = .magnifyingGlass
+    public var lensEffect: LensEffect = .loupe
     public var lensSize: Double = 240 {
         didSet { lensSize = lensSize.clamped(to: Self.lensSizeRange) }
     }

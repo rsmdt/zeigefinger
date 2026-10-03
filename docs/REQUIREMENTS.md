@@ -61,9 +61,9 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 - Magnifies the area around the cursor, 1.5× to 4×
 - Two modes: a lens at the cursor (default) or the whole screen
-- Lens: circle or rounded square, 120–480 pt, with an effect: Plain (flat, glass rim),
-  Magnifying glass (gentle bulge, metal rim; default), Fisheye (strong bulge, dark rim) or
-  Loupe (flat, black barrel rim); realistic effects cast a soft shadow, no glare overlays
+- Lens: circle or rounded square, 120–480 pt, glass rim and a soft shadow, with an effect that only
+  changes the magnification: Loupe (flat; default), Magnifying glass (gentle bulge) or Fisheye
+  (strong bulge); no glare overlays
 - Full screen: smoothly follows the cursor; the zoomed area is clamped to the screen edges
 - Cursor highlight is drawn on top of the zoomed image
 - Toggled by a global shortcut; screen capture runs only while zoom is active

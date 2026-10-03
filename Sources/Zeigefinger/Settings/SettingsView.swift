@@ -157,10 +157,9 @@ struct SettingsView: View {
                 }
                 Group {
                     Picker("Lens effect", selection: $store.settings.zoom.lensEffect) {
-                        Text("Plain").tag(LensEffect.plain)
+                        Text("Loupe").tag(LensEffect.loupe)
                         Text("Magnifying glass").tag(LensEffect.magnifyingGlass)
                         Text("Fisheye").tag(LensEffect.fisheye)
-                        Text("Loupe").tag(LensEffect.loupe)
                     }
                     Picker("Lens shape", selection: $store.settings.zoom.lensShape) {
                         Text("Circle").tag(LensShape.circle)

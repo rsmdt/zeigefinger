@@ -53,12 +53,17 @@ import Testing
     #expect(zoom.lensSize == ZoomSettings.lensSizeRange.upperBound)
 }
 
-@Test func magnifyingGlassIsTheDefaultLensEffect() {
-    #expect(ZoomSettings().lensEffect == .magnifyingGlass)
-    #expect(decodeSettings(#"{"zoom":{"level":3}}"#).zoom.lensEffect == .magnifyingGlass)
-    #expect(decodeSettings(#"{"zoom":{"lensEffect":"loupe"}}"#).zoom.lensEffect == .loupe)
+@Test func loupeIsTheDefaultLensEffect() {
+    #expect(ZoomSettings().lensEffect == .loupe)
+    #expect(decodeSettings(#"{"zoom":{"level":3}}"#).zoom.lensEffect == .loupe)
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"fisheye"}}"#).zoom.lensEffect == .fisheye)
 }
 
-@Test func lensEffectsAreListedPlainFirst() {
-    #expect(LensEffect.allCases == [.plain, .magnifyingGlass, .fisheye, .loupe])
+@Test func removedPlainEffectLoadsAsLoupe() {
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"plain","level":3}}"#).zoom.lensEffect == .loupe)
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"plain","level":3}}"#).zoom.level == 3)
+}
+
+@Test func lensEffectsAreListedLoupeFirst() {
+    #expect(LensEffect.allCases == [.loupe, .magnifyingGlass, .fisheye])
 }
