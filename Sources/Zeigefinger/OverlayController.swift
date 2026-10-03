@@ -70,7 +70,7 @@ final class OverlayController {
 
     private func updateZoom(enabled: Bool, restart: Bool = false) {
         guard enabled else {
-            if zoomEngine.isRunning { zoomEngine.stop() }
+            zoomEngine.stop()
             return
         }
         guard Permissions.hasScreenRecording else {

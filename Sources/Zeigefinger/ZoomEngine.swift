@@ -74,6 +74,7 @@ final class ZoomEngine {
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
                 let ownApps = content.applications.filter { $0.bundleIdentifier == ownBundleID }
                 for target in targets {
+                    try Task.checkCancellation()
                     guard let display = content.displays.first(where: { $0.displayID == target.displayID }) else { continue }
                     let stream = ZoomStream(layer: target.layer) { [weak self] error in
                         self?.stop()
@@ -89,6 +90,7 @@ final class ZoomEngine {
                 streams = started
             } catch {
                 for stream in started { await stream.stop() }
+                guard !Task.isCancelled else { return }
                 self?.isRunning = false
                 onFailure(error)
             }
@@ -96,6 +98,7 @@ final class ZoomEngine {
     }
 
     func stop() {
+        guard startTask != nil || !streams.isEmpty else { return }
         startTask?.cancel()
         startTask = nil
         isRunning = false
