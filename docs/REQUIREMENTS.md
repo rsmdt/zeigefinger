@@ -139,7 +139,7 @@ To be answered by the product owner before the phase that needs them.
 | # | Question | Needed by | Answer |
 |---|---|---|---|
 | Q1 | Default values: highlight shape, color, size, opacity; ripple colors; spotlight radius and dim strength; zoom level | Phase 1 | Highlight: ring, `#FFD60A`, 56 pt, 60% opacity. Ripple: left `#0A84FF`, right `#FF453A`. Spotlight: radius 160 pt, dim 60%, softness 48 pt. Zoom: 2× |
-| Q2 | Should the highlight hide while typing, or when the system hides the cursor (e.g. video playback)? | Phase 1 | Never hide |
+| Q2 | Should the highlight hide while typing, or when the system hides the cursor (e.g. video playback)? | Phase 1 | Revised: the highlight (not the spotlight) fades out after 3 s without pointer movement (adjustable 1–10 s, like other cursor highlighters) and, optionally, instantly when typing (detected when macOS hides the pointer); both on by default |
 | Q3 | Can spotlight and zoom be active at the same time? | Phase 4 | Yes, both can be active; spotlight dims over the zoomed image |
 | Q4 | Webcam bubble with multiple displays: which screen does it start on, does its position persist, what happens when that display is disconnected? | Phase 3 | Starts bottom-right on the menu-bar display; display and position persist across relaunch; if that display is gone, it moves to the same corner on the menu-bar display |
 | Q5 | Default global shortcuts per feature | Phase 5 | Highlight ⌃⌥C (⌃⌥H is taken system-wide on the owner's Mac), spotlight ⌃⌥S, zoom ⌃⌥Z, webcam ⌃⌥W, click ripple ⌃⌥R; all rebindable |
