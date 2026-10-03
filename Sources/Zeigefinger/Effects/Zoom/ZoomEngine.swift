@@ -13,7 +13,9 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
         self.onStop = onStop
     }
 
-    @MainActor func start(display: SCDisplay, excluding applications: [SCRunningApplication], scale: CGFloat) async throws {
+    @MainActor func start(display: SCDisplay, excluding applications: [SCRunningApplication], scale: CGFloat)
+        async throws
+    {
         let filter = SCContentFilter(display: display, excludingApplications: applications, exceptingWindows: [])
         let configuration = SCStreamConfiguration()
         configuration.width = Int(CGFloat(display.width) * scale)
@@ -43,12 +45,12 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen,
-              let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
+            let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false)
                 as? [[SCStreamFrameInfo: Any]],
-              let statusValue = attachments.first?[.status] as? Int,
-              SCFrameStatus(rawValue: statusValue) == .complete,
-              let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
-              let surface = CVPixelBufferGetIOSurface(pixelBuffer)?.takeUnretainedValue()
+            let statusValue = attachments.first?[.status] as? Int,
+            SCFrameStatus(rawValue: statusValue) == .complete,
+            let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
+            let surface = CVPixelBufferGetIOSurface(pixelBuffer)?.takeUnretainedValue()
         else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -75,7 +77,9 @@ final class ZoomEngine {
                 let ownApps = content.applications.filter { $0.bundleIdentifier == ownBundleID }
                 for target in targets {
                     try Task.checkCancellation()
-                    guard let display = content.displays.first(where: { $0.displayID == target.displayID }) else { continue }
+                    guard let display = content.displays.first(where: { $0.displayID == target.displayID }) else {
+                        continue
+                    }
                     let stream = ZoomStream(layer: target.layer) { [weak self] error in
                         self?.stop()
                         onFailure(error)

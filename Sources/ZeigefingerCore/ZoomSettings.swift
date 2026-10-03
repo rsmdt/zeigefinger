@@ -39,7 +39,8 @@ public enum ZoomGeometry {
         )
     }
 
-    public static func smoothed(from current: CGPoint, toward target: CGPoint, factor: Double = followFactor) -> CGPoint {
+    public static func smoothed(from current: CGPoint, toward target: CGPoint, factor: Double = followFactor) -> CGPoint
+    {
         let step = CGFloat(factor.clamped(to: 0...1))
         let next = CGPoint(x: current.x + (target.x - current.x) * step, y: current.y + (target.y - current.y) * step)
         if abs(next.x - target.x) < 0.25, abs(next.y - target.y) < 0.25 {

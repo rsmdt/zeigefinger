@@ -51,7 +51,8 @@ func groupResetRestoresOnlyItsOwnFields(group: SettingsGroup) {
     ("square", .square, false),
 ])
 func legacyHighlightShapesKeepTheirLook(stored: String, shape: HighlightShape, isFilled: Bool) {
-    let json = #"{"highlight":{"shape":"\#(stored)","size":90,"opacity":0.4,"color":{"red":1,"green":0,"blue":0,"alpha":1}}}"#
+    let json =
+        #"{"highlight":{"shape":"\#(stored)","size":90,"opacity":0.4,"color":{"red":1,"green":0,"blue":0,"alpha":1}}}"#
     let highlight = AppSettings.decoded(from: Data(json.utf8)).highlight
     #expect(highlight.shape == shape)
     #expect(highlight.isFilled == isFilled)
@@ -74,7 +75,8 @@ func legacyHighlightShapesKeepTheirLook(stored: String, shape: HighlightShape, i
 }
 
 @Test func legacyBubbleSizesStillLoad() {
-    let json = #"{"webcamEnabled":true,"webcam":{"shape":"roundedRectangle","size":"large","isMirrored":false,"placement":{"relativeX":0,"relativeY":1}},"highlight":{"shape":"ring","color":{"red":1,"green":0,"blue":0,"alpha":1},"size":80,"opacity":0.5}}"#
+    let json =
+        #"{"webcamEnabled":true,"webcam":{"shape":"roundedRectangle","size":"large","isMirrored":false,"placement":{"relativeX":0,"relativeY":1}},"highlight":{"shape":"ring","color":{"red":1,"green":0,"blue":0,"alpha":1},"size":80,"opacity":0.5}}"#
     let settings = AppSettings.decoded(from: Data(json.utf8))
     #expect(settings.webcamEnabled)
     #expect(settings.webcam.size == 280)

@@ -8,18 +8,26 @@ import Testing
 }
 
 @Test func screenRecordingIsAllowedWheneverGranted() {
-    #expect(PermissionState.screenRecording(isGranted: true, wasRequested: false, wasRequestedThisLaunch: false) == .allowed)
-    #expect(PermissionState.screenRecording(isGranted: true, wasRequested: true, wasRequestedThisLaunch: true) == .allowed)
+    #expect(
+        PermissionState.screenRecording(isGranted: true, wasRequested: false, wasRequestedThisLaunch: false) == .allowed
+    )
+    #expect(
+        PermissionState.screenRecording(isGranted: true, wasRequested: true, wasRequestedThisLaunch: true) == .allowed)
 }
 
 @Test func screenRecordingNeverRequestedIsNotAsked() {
-    #expect(PermissionState.screenRecording(isGranted: false, wasRequested: false, wasRequestedThisLaunch: false) == .notAsked)
+    #expect(
+        PermissionState.screenRecording(isGranted: false, wasRequested: false, wasRequestedThisLaunch: false)
+            == .notAsked)
 }
 
 @Test func screenRecordingRequestedThisLaunchNeedsRelaunch() {
-    #expect(PermissionState.screenRecording(isGranted: false, wasRequested: true, wasRequestedThisLaunch: true) == .relaunchNeeded)
+    #expect(
+        PermissionState.screenRecording(isGranted: false, wasRequested: true, wasRequestedThisLaunch: true)
+            == .relaunchNeeded)
 }
 
 @Test func screenRecordingRequestedEarlierButNotGrantedIsDenied() {
-    #expect(PermissionState.screenRecording(isGranted: false, wasRequested: true, wasRequestedThisLaunch: false) == .denied)
+    #expect(
+        PermissionState.screenRecording(isGranted: false, wasRequested: true, wasRequestedThisLaunch: false) == .denied)
 }

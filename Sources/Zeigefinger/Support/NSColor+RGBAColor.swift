@@ -8,6 +8,7 @@ extension NSColor {
 
     var rgbaColor: RGBAColor {
         let srgb = usingColorSpace(.sRGB) ?? self
-        return RGBAColor(red: srgb.redComponent, green: srgb.greenComponent, blue: srgb.blueComponent, alpha: srgb.alphaComponent)
+        return RGBAColor(
+            red: srgb.redComponent, green: srgb.greenComponent, blue: srgb.blueComponent, alpha: srgb.alphaComponent)
     }
 }

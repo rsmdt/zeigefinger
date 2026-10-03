@@ -70,10 +70,13 @@ public enum BubbleLayout {
 
     public static func origin(for placement: BubblePlacement, size: CGSize, in visibleFrame: CGRect) -> CGPoint {
         let area = freeArea(for: size, in: visibleFrame)
-        return CGPoint(x: area.minX + area.width * placement.relativeX, y: area.minY + area.height * placement.relativeY)
+        return CGPoint(
+            x: area.minX + area.width * placement.relativeX, y: area.minY + area.height * placement.relativeY)
     }
 
-    public static func placement(forOrigin origin: CGPoint, size: CGSize, in visibleFrame: CGRect, displayID: UInt32) -> BubblePlacement {
+    public static func placement(forOrigin origin: CGPoint, size: CGSize, in visibleFrame: CGRect, displayID: UInt32)
+        -> BubblePlacement
+    {
         let area = freeArea(for: size, in: visibleFrame)
         return BubblePlacement(
             displayID: displayID,
@@ -124,8 +127,9 @@ extension BubbleLayout {
         displays: [BubbleDisplay]
     ) -> (origin: CGPoint, placement: BubblePlacement)? {
         let center = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
-        guard let index = DisplayCoordinates.indexOfScreen(containing: center, frames: displays.map(\.frame))
-            ?? displays.indices.first
+        guard
+            let index = DisplayCoordinates.indexOfScreen(containing: center, frames: displays.map(\.frame))
+                ?? displays.indices.first
         else { return nil }
         let display = displays[index]
         let snapped = snappedOrigin(origin, size: size, in: display.visibleFrame)

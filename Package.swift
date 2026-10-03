@@ -3,7 +3,8 @@ import Foundation
 import PackageDescription
 
 let commandLineToolsTestingPlugins = "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing"
-let testingPluginFlags: [SwiftSetting] = FileManager.default.fileExists(atPath: commandLineToolsTestingPlugins)
+let testingPluginFlags: [SwiftSetting] =
+    FileManager.default.fileExists(atPath: commandLineToolsTestingPlugins)
     ? [.unsafeFlags(["-plugin-path", commandLineToolsTestingPlugins])]
     : []
 

@@ -84,15 +84,21 @@ final class PointerTracker: NSObject, @unchecked Sendable {
 
     @MainActor private func installMonitors() {
         guard monitors.isEmpty else { return }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: Self.movementEvents, handler: { [weak self] _ in
-            MainActor.assumeIsolated { self?.pointerStartedMoving() }
-        }) {
+        if let global = NSEvent.addGlobalMonitorForEvents(
+            matching: Self.movementEvents,
+            handler: { [weak self] _ in
+                MainActor.assumeIsolated { self?.pointerStartedMoving() }
+            })
+        {
             monitors.append(global)
         }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: Self.movementEvents, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.pointerStartedMoving() }
-            return event
-        }) {
+        if let local = NSEvent.addLocalMonitorForEvents(
+            matching: Self.movementEvents,
+            handler: { [weak self] event in
+                MainActor.assumeIsolated { self?.pointerStartedMoving() }
+                return event
+            })
+        {
             monitors.append(local)
         }
     }

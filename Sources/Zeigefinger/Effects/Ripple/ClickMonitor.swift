@@ -11,15 +11,21 @@ final class ClickMonitor {
         let handle: @MainActor (NSEvent) -> Void = { event in
             onClick(NSEvent.mouseLocation, event.type == .rightMouseDown ? .right : .left)
         }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: Self.clickEvents, handler: { event in
-            MainActor.assumeIsolated { handle(event) }
-        }) {
+        if let global = NSEvent.addGlobalMonitorForEvents(
+            matching: Self.clickEvents,
+            handler: { event in
+                MainActor.assumeIsolated { handle(event) }
+            })
+        {
             monitors.append(global)
         }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: Self.clickEvents, handler: { event in
-            MainActor.assumeIsolated { handle(event) }
-            return event
-        }) {
+        if let local = NSEvent.addLocalMonitorForEvents(
+            matching: Self.clickEvents,
+            handler: { event in
+                MainActor.assumeIsolated { handle(event) }
+                return event
+            })
+        {
             monitors.append(local)
         }
     }

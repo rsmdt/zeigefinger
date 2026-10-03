@@ -133,7 +133,8 @@ struct SettingsView: View {
             ResettableSection("Appearance", reset: { store.reset(.spotlightAppearance) }) {
                 SliderRow("Size", value: $store.settings.spotlight.radius, in: SpotlightSettings.radiusRange)
                 SliderRow("Dim strength", value: $store.settings.spotlight.dim, in: SpotlightSettings.dimRange)
-                SliderRow("Edge softness", value: $store.settings.spotlight.softness, in: SpotlightSettings.softnessRange)
+                SliderRow(
+                    "Edge softness", value: $store.settings.spotlight.softness, in: SpotlightSettings.softnessRange)
             }
         }
     }
@@ -230,15 +231,19 @@ struct SettingsView: View {
             } header: {
                 Text("Permissions")
             } footer: {
-                Text("\(Feature.highlight.title), \(Feature.ripple.title) and \(Feature.spotlight.title) need no permissions.")
-                    .foregroundStyle(.secondary)
+                Text(
+                    "\(Feature.highlight.title), \(Feature.ripple.title) and \(Feature.spotlight.title) need no permissions."
+                )
+                .foregroundStyle(.secondary)
             }
             Section {
                 LabeledContent {
                     Button("Reset All Settings…", action: confirmResetAll)
                 } label: {
                     Text("Reset all settings")
-                    Text("Returns every setting and shortcut to its default. Start at login and permissions stay as they are.")
+                    Text(
+                        "Returns every setting and shortcut to its default. Start at login and permissions stay as they are."
+                    )
                 }
             }
         }
@@ -247,7 +252,8 @@ struct SettingsView: View {
     private func confirmResetAll() {
         let alert = NSAlert()
         alert.messageText = "Reset all settings?"
-        alert.informativeText = "Every setting and shortcut returns to its default. Start at login and permissions stay as they are."
+        alert.informativeText =
+            "Every setting and shortcut returns to its default. Start at login and permissions stay as they are."
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Reset")
         alert.addButton(withTitle: "Cancel")

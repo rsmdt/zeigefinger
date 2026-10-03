@@ -14,7 +14,8 @@ import Testing
     var spotlight = SpotlightSettings()
     spotlight.radius = 100
     spotlight.softness = 50
-    let geometry = SpotlightGeometry(settings: spotlight, coveringScreens: [CGRect(x: 0, y: 0, width: 300, height: 400)])
+    let geometry = SpotlightGeometry(
+        settings: spotlight, coveringScreens: [CGRect(x: 0, y: 0, width: 300, height: 400)])
     #expect(geometry.extent == 650)
     #expect(geometry.clearUntil * geometry.extent == 100)
     #expect(geometry.fullDimFrom * geometry.extent == 150)
@@ -32,7 +33,8 @@ import Testing
 @Test func zeroSoftnessGivesHardEdge() {
     var spotlight = SpotlightSettings()
     spotlight.softness = 0
-    let geometry = SpotlightGeometry(settings: spotlight, coveringScreens: [CGRect(x: 0, y: 0, width: 100, height: 100)])
+    let geometry = SpotlightGeometry(
+        settings: spotlight, coveringScreens: [CGRect(x: 0, y: 0, width: 100, height: 100)])
     #expect(geometry.clearUntil == geometry.fullDimFrom)
 }
 

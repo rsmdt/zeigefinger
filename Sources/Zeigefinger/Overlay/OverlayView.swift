@@ -32,7 +32,9 @@ final class OverlayView: NSView {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
         let scale = window?.backingScaleFactor ?? 2
-        [zoomLayer, highlightFadeLayer, spotlightLayer, rippleHostLayer, highlightLayer].forEach { $0.contentsScale = scale }
+        [zoomLayer, highlightFadeLayer, spotlightLayer, rippleHostLayer, highlightLayer].forEach {
+            $0.contentsScale = scale
+        }
     }
 
     func apply(_ settings: AppSettings, spotlightGeometry: SpotlightGeometry) {

@@ -15,7 +15,8 @@ final class CameraSession: @unchecked Sendable {
 
     func start(cameraID: String?) {
         queue.async { [self] in
-            let device = cameraID.flatMap(AVCaptureDevice.init(uniqueID:))
+            let device =
+                cameraID.flatMap(AVCaptureDevice.init(uniqueID:))
                 ?? AVCaptureDevice.systemPreferredCamera
                 ?? Self.availableCameras().first
             if input?.device != device {

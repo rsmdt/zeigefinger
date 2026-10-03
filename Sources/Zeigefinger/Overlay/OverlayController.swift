@@ -32,7 +32,7 @@ final class OverlayController {
     private func playRipple(at location: CGPoint, button: MouseButton) {
         let settings = store.settings
         guard settings.rippleEnabled,
-              let index = DisplayCoordinates.indexOfScreen(containing: location, frames: overlays.map(\.screen.frame))
+            let index = DisplayCoordinates.indexOfScreen(containing: location, frames: overlays.map(\.screen.frame))
         else { return }
         ClickRipple.play(
             in: overlays[index].view.rippleHostLayer,
@@ -51,7 +51,8 @@ final class OverlayController {
     }
 
     private func applySettings(_ settings: AppSettings) {
-        let spotlightGeometry = SpotlightGeometry(settings: settings.spotlight, coveringScreens: overlays.map(\.screen.frame))
+        let spotlightGeometry = SpotlightGeometry(
+            settings: settings.spotlight, coveringScreens: overlays.map(\.screen.frame))
         for entry in overlays {
             entry.view.apply(settings, spotlightGeometry: spotlightGeometry)
         }
@@ -92,7 +93,6 @@ final class OverlayController {
         status.problems[.zoom] = problem
         store.settings.zoomEnabled = false
     }
-
 
     private func rebuildPanels() {
         for entry in overlays {

@@ -10,7 +10,8 @@ struct ZeigefingerApp: App {
             MenuContent(store: appDelegate.store, status: appDelegate.status)
         }
         Settings {
-            SettingsView(store: appDelegate.store, status: appDelegate.status, navigation: appDelegate.settingsNavigation)
+            SettingsView(
+                store: appDelegate.store, status: appDelegate.status, navigation: appDelegate.settingsNavigation)
         }
     }
 }

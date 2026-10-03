@@ -9,7 +9,9 @@ public enum PermissionState: Equatable, Sendable {
         return isUndetermined ? .notAsked : .denied
     }
 
-    public static func screenRecording(isGranted: Bool, wasRequested: Bool, wasRequestedThisLaunch: Bool) -> PermissionState {
+    public static func screenRecording(isGranted: Bool, wasRequested: Bool, wasRequestedThisLaunch: Bool)
+        -> PermissionState
+    {
         if isGranted { return .allowed }
         if wasRequestedThisLaunch { return .relaunchNeeded }
         return wasRequested ? .denied : .notAsked
