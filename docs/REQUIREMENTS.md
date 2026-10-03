@@ -29,7 +29,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 | Language / UI | Swift 6, SwiftUI + AppKit |
 | Build | Swift Package Manager + `just` recipes (tools via mise), no Xcode required |
 | Distribution | Direct download (DMG), not sandboxed, hardened runtime |
-| Signing (dev) | Ad-hoc (`codesign -s -`); permissions re-prompt after every build, by design |
+| Signing (dev) | Self-signed "Zeigefinger Development" identity (`just dev-cert`), ad-hoc fallback; see D11 |
 | Signing (release) | Developer ID + notarization (deferred) |
 | Bundle ID | `com.r16t.zeigefinger` |
 | App presence | Menu-bar only, no Dock icon |

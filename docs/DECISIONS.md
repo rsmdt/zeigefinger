@@ -70,11 +70,15 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Why:** No App Store plans. Without the sandbox, global input monitoring and screen capture are unrestricted.
 - **Later:** Sparkle 2 for updates.
 
-## D11 — Ad-hoc signing during development
+## D11 — Self-signed development identity, ad-hoc fallback
 
-- **Decision:** Sign development builds with `codesign -s -`.
-- **Why:** No certificate needed. Each build gets a new signature, so macOS re-prompts for
-  permissions — useful for testing the permission flows.
+- **Decision:** Sign development builds with a self-signed "Zeigefinger Development" identity
+  created by `just dev-cert`; fall back to ad-hoc (`codesign -s -`) when it is missing, e.g. in CI.
+- **Why:** Ad-hoc signing gives every build a new code hash, so macOS discarded the Screen Recording
+  grant after each rebuild and zoom failed until it was granted again and the app relaunched.
+  A fixed certificate keeps the designated requirement stable, so grants survive rebuilds.
+  To retest the permission prompts, clear the grants with `just reset`.
+- **Previously:** Ad-hoc signing only, chosen so every build re-prompted for permissions.
 
 ## D12 — `KeyboardShortcuts` package for global shortcuts
 

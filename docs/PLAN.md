@@ -12,7 +12,7 @@ for the reasons behind the stack.
 | 2 — Click feedback + spotlight | done (ripple needs no Input Monitoring) |
 | 3 — Webcam bubble | done |
 | 4 — Zoom | done (zoom anchors on the cursor, so the point under it stays fixed) |
-| 5 — Shortcuts + Settings polish | done, except the glass styling for the Settings window (still the default grouped form) |
+| 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
 | 6 — Release | deferred |
 
 ## Stack
@@ -48,7 +48,8 @@ Resources/  Info.plist · Zeigefinger.entitlements · AppIcon.icns
 mise.toml               project tools (just)
 Justfile
   build                 swift build -c release
-  app                   build → assemble .build/Zeigefinger.app → ad-hoc sign
+  app                   build → assemble .build/Zeigefinger.app → sign (dev identity, else ad-hoc)
+  dev-cert              create the self-signed "Zeigefinger Development" signing identity
   run                   app + launch
   test                  swift test
   verify                codesign --verify --strict
@@ -136,7 +137,7 @@ highlight on top, stream only while active.
 - verify: settings persist across relaunch
 
 ### Phase 6 — Release (deferred)
-Developer ID signing, notarization, DMG, Sparkle 2 updates, launch at login (`SMAppService`),
-final `.icon` app icon.
+Developer ID signing, notarization, DMG, Sparkle 2 updates, final `.icon` app icon.
+Launch at login (`SMAppService`) is already done, as "Start at Login" in the menu.
 
 Development notes (signing, permissions, coordinates, tooling) are in [README.md](../README.md).
