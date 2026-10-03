@@ -1,0 +1,103 @@
+# Zeigefinger — Decision Log
+
+Decisions already made, with their reasons and rejected alternatives. Revisit one only with a new reason.
+
+## D1 — macOS only
+
+- **Decision:** Support macOS only.
+- **Why:** Windows would work, but Linux Wayland blocks global cursor tracking and always-on-top
+  overlays for normal apps (GNOME would need a separate Shell extension in JavaScript). Focusing on
+  one OS keeps the overlay engine simple and native.
+- **Rejected:** Tauri 2 + Rust overlay engine with per-OS backends (macOS / Windows / Linux).
+
+## D2 — Swift, SwiftUI + AppKit
+
+- **Decision:** Native Swift 6 with SwiftUI for menu bar and Settings, AppKit for overlay windows.
+- **Why:** Every API the app depends on (ScreenCaptureKit, AVFoundation, Core Animation, AppKit
+  window levels, Liquid Glass) is Swift-first, with Apple docs and samples in Swift. SwiftUI makes
+  the Settings UI cheap. Without cross-platform, Rust brings no benefit.
+- **Rejected:** Rust + `objc2` (painful Settings UI); Rust core + Swift shell via UniFFI (too little
+  shared logic to justify the build complexity); Tauri, egui, iced, Slint, GPUI.
+
+## D3 — Core Animation for drawing
+
+- **Decision:** Draw all effects with Core Animation layers (`CAShapeLayer`, `CALayer`,
+  `AVCaptureVideoPreviewLayer`).
+- **Why:** The macOS compositor draws them on the GPU; no render loop, near-zero CPU.
+- **Rejected:** `wgpu` / Metal renderer (only useful for cross-platform or custom shaders);
+  a transparent full-screen webview (input lag, battery cost).
+
+## D4 — AppKit `NSPanel` for overlays
+
+- **Decision:** Overlays and the webcam bubble are AppKit panels, not SwiftUI windows.
+- **Why:** SwiftUI alone cannot create a click-through, non-activating window above full-screen apps
+  on every Space.
+
+## D5 — Native AVFoundation for the webcam
+
+- **Decision:** Use `AVCaptureSession` + `AVCaptureVideoPreviewLayer` directly.
+- **Why:** Zero-copy, hardware-accelerated preview; supports Continuity Camera.
+- **Rejected:** `nokhwa` (Rust; buggy macOS backend, copies frames through the CPU).
+
+## D6 — ScreenCaptureKit for zoom
+
+- **Decision:** Zoom magnifies a ScreenCaptureKit stream that excludes Zeigefinger's own app.
+- **Why:** Excluding the app avoids a feedback loop while the overlay itself still appears in the
+  user's screen share. Frames arrive as IOSurfaces and go straight into a layer.
+
+## D7 — No Xcode
+
+- **Decision:** Build with Swift Package Manager and `just` recipes; Command Line Tools only.
+- **Why:** The Command Line Tools include the macOS SDK, Swift Testing, `codesign`, `notarytool`,
+  `stapler`, `iconutil` and `hdiutil`. A `Package.swift` is plain text and easy to review, unlike
+  `.pbxproj` files.
+- **Cost:** No SwiftUI previews, no Instruments, no `actool` (asset catalogs, `.icon` format).
+
+## D8 — macOS 26 minimum
+
+- **Decision:** Require macOS 26 (Tahoe) or newer.
+- **Why:** Liquid Glass APIs (`NSGlassEffectView`, `glassEffect`) and the new icon format.
+
+## D9 — `.icns` placeholder icon
+
+- **Decision:** Ship a `.icns` placeholder (built with `iconutil`) for now.
+- **Why:** The `.icon` format needs Xcode's `actool`. Later, compile it once with Xcode and commit
+  the compiled output.
+
+## D10 — Direct download, no sandbox
+
+- **Decision:** Distribute as a notarized DMG with Developer ID signing, hardened runtime, no App Sandbox.
+- **Why:** No App Store plans. Without the sandbox, global input monitoring and screen capture are unrestricted.
+- **Later:** Sparkle 2 for updates.
+
+## D11 — Ad-hoc signing during development
+
+- **Decision:** Sign development builds with `codesign -s -`.
+- **Why:** No certificate needed. Each build gets a new signature, so macOS re-prompts for
+  permissions — useful for testing the permission flows.
+
+## D12 — `KeyboardShortcuts` package for global shortcuts
+
+- **Decision:** Use [`sindresorhus/KeyboardShortcuts`](https://github.com/sindresorhus/KeyboardShortcuts).
+- **Why:** Needs no permission and includes a shortcut recorder for Settings.
+- **Rejected:** A hand-written Carbon hotkey module (no recorder UI).
+
+## D13 — No integration with sharing apps
+
+- **Decision:** Zeigefinger only draws windows on screen; it never talks to any sharing app.
+- **Why:** Any full-screen capture made through macOS includes the overlays, so every sharing app
+  works without integration. Sharing a single window or app does not include them.
+
+## D14 — Bundle ID
+
+- **Decision:** `com.r16t.zeigefinger`.
+
+## D15 — mise + just for tooling and commands
+
+- **Decision:** `mise.toml` declares project tools; a `Justfile` holds all repeatable commands.
+- **Why:** SwiftPM has no scripts section, and `swift run` starts a bare executable without a bundle
+  ID, `Info.plist`, entitlements or its own permissions. `just` gives one readable list of commands;
+  mise installs it automatically, as in the owner's other projects. Swift itself comes from the
+  Command Line Tools, not mise.
+- **Rejected:** Makefile (harder syntax), shell scripts in `scripts/` (no single overview),
+  SwiftPM command plugins (sandboxed, awkward for code signing).

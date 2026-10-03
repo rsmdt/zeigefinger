@@ -1,0 +1,143 @@
+# Zeigefinger — Implementation Plan
+
+See [REQUIREMENTS.md](REQUIREMENTS.md) for features (F1–F8) and [DECISIONS.md](DECISIONS.md)
+for the reasons behind the stack.
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0 — Scaffold | next |
+| 1 — Overlay + cursor highlight | not started |
+| 2 — Click feedback + spotlight | not started |
+| 3 — Webcam bubble | not started |
+| 4 — Zoom | not started |
+| 5 — Shortcuts + Settings polish | not started |
+| 6 — Release | deferred |
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Build | Swift Package Manager, Command Line Tools only (no Xcode) |
+| App shell | SwiftUI `MenuBarExtra` + `Settings` scene, `LSUIElement` |
+| Settings storage | `@Observable` store persisted in `UserDefaults` |
+| Overlays | AppKit `NSPanel` per screen, Core Animation layers |
+| Cursor tracking | Display link + `NSEvent.mouseLocation` |
+| Click feedback | `NSEvent.addGlobalMonitorForEvents` (fallback: `CGEventTap`) |
+| Zoom | ScreenCaptureKit, own app excluded, IOSurface → `CALayer.contents` |
+| Webcam | AVFoundation `AVCaptureSession` + `AVCaptureVideoPreviewLayer` |
+| Glass | `NSGlassEffectView` / SwiftUI `glassEffect` |
+| Shortcuts | [`sindresorhus/KeyboardShortcuts`](https://github.com/sindresorhus/KeyboardShortcuts) |
+| Tests | Swift Testing |
+| Icon | `.icns` placeholder via `iconutil`; `.icon` later (needs Xcode `actool` once) |
+
+## Project layout
+
+```
+Package.swift                      macOS 26+, Swift 6 strict concurrency
+Sources/ZeigefingerCore/           pure logic, unit-tested
+  settings model · coordinate conversion · spotlight geometry ·
+  zoom rect clamping/smoothing · webcam bubble snapping
+Sources/Zeigefinger/               SwiftUI + AppKit
+  App · SettingsStore · OverlayController · OverlayPanel · PointerTracker ·
+  Effects (CursorHighlight, ClickRipple, Spotlight) · ZoomEngine ·
+  WebcamBubble · Hotkeys · Permissions
+Tests/ZeigefingerCoreTests/
+Resources/  Info.plist · Zeigefinger.entitlements · AppIcon.icns
+mise.toml               project tools (just)
+Justfile
+  build                 swift build -c release
+  app                   build → assemble .build/Zeigefinger.app → ad-hoc sign
+  run                   app + launch
+  test                  swift test
+  verify                codesign --verify --strict
+  zip                   app → .build/Zeigefinger.zip
+  reset                 tccutil reset for com.r16t.zeigefinger
+  release               (later) Developer ID sign → notarize → staple → DMG
+.github/workflows/ci.yml  macos-26 runner: test → zip → verify → upload artifact
+```
+
+## Technical approach
+
+### Overlay panels
+One borderless `NSPanel` per `NSScreen`, rebuilt on `NSApplication.didChangeScreenParametersNotification`:
+
+- `styleMask: [.borderless, .nonactivatingPanel]`, transparent background, no shadow
+- `level = .screenSaver` (above full-screen apps)
+- `collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]`
+- `ignoresMouseEvents = true` (click-through)
+- default `sharingType`, so screen captures include the overlay
+
+### Webcam bubble
+Separate small `NSPanel` with the same level and collection behavior, but accepting mouse events
+for dragging. Non-activating, so it never takes focus from the presented app.
+
+### Settings window
+`sharingType = .none` to hide it from captures (may be ignored by ScreenCaptureKit, see open risks).
+
+### Cursor tracking
+Display link (`NSScreen.displayLink(target:selector:)`) reads `NSEvent.mouseLocation` once per
+refresh and updates layer positions inside a `CATransaction` with implicit animations disabled.
+
+### Zoom
+`SCStream` per display with `SCContentFilter(display:excludingApplications:[Zeigefinger])`.
+Each frame's IOSurface is set as `CALayer.contents`; the layer is scaled and offset around the
+cursor. The stream runs only while zoom is active.
+
+## Phases
+
+### Phase 0 — Scaffold
+Package (`swift-tools-version` supported by both the local toolchain and the CI runner), targets,
+Info.plist, entitlements (camera), menu-bar item with Settings… and Quit. `mise.toml`, `Justfile`
+and CI already exist from the baseline setup.
+
+- verify: `just test` and `just app` pass
+- verify: `just verify` passes
+- verify: app launches with a menu-bar icon only, no Dock icon
+- verify: CI passes on GitHub
+
+### Phase 1 — Overlay + cursor highlight (F1)
+Click-through panels on every screen and Space, above full-screen apps; circle/ring/squircle,
+color, size, opacity; rebuild panels on display configuration changes.
+
+- verify: unit tests for AppKit ↔ CG coordinate conversion across multiple displays
+- verify: `screencapture` output shows the highlight at the cursor position
+- verify: highlight visible over a full-screen app and on a second display
+- verify: CPU < 2% while moving the cursor (`top -pid`)
+- verify: whether `sharingType = .none` hides the Settings window from capture
+
+### Phase 2 — Click feedback + spotlight (F2, F3)
+Ripple animation with left/right colors; spotlight dim layer with soft-edged hole.
+
+- verify: ripple fires with no Input Monitoring prompt (else switch to event tap)
+- verify: unit tests for spotlight geometry
+
+### Phase 3 — Webcam bubble (F5, F8 camera)
+Non-activating draggable panel, circle/rounded rect, S/M/L, mirror, corner snapping,
+camera picker incl. Continuity Camera, glass rim, camera permission flow.
+
+- verify: camera prompt appears only when the bubble is first enabled
+- verify: bubble visible in `screencapture` output and a QuickTime screen recording
+- verify: dragging does not take focus from the frontmost app
+- verify: unit tests for snapping
+
+### Phase 4 — Zoom (F4, F8 screen recording)
+ScreenCaptureKit stream per display excluding Zeigefinger, magnified layer following the cursor,
+highlight on top, stream only while active.
+
+- verify: no feedback loop (Zeigefinger's own windows not in the zoomed image)
+- verify: unit tests for zoom rect clamping and smoothing
+- verify: stream stops when zoom is turned off
+
+### Phase 5 — Shortcuts + Settings polish (F6, F7)
+`KeyboardShortcuts` recorders, menu toggles, glass Settings window, live preview, persistence.
+
+- verify: shortcuts work while another app is focused
+- verify: settings persist across relaunch
+
+### Phase 6 — Release (deferred)
+Developer ID signing, notarization, DMG, Sparkle 2 updates, launch at login (`SMAppService`),
+final `.icon` app icon.
+
+Development notes (signing, permissions, coordinates, tooling) are in [README.md](../README.md).
