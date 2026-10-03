@@ -1,31 +1,36 @@
 import Observation
 import SwiftUI
 
-enum SettingsSection: String, CaseIterable, Identifiable {
+enum SettingsSection: Hashable {
     case general
-    case cursor
-    case ripple
-    case spotlight
-    case zoom
-    case webcam
-
-    var id: Self { self }
+    case feature(Feature)
 
     var title: String {
         switch self {
         case .general: "General"
-        case .cursor: Feature.highlight.title
-        case .ripple: Feature.ripple.title
-        case .spotlight: Feature.spotlight.title
-        case .zoom: Feature.zoom.title
-        case .webcam: Feature.webcam.title
+        case .feature(let feature): feature.title
         }
     }
 
     var systemImage: String {
         switch self {
         case .general: "gearshape.fill"
-        case .cursor: "cursorarrow.rays"
+        case .feature(let feature): feature.systemImage
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .general: .gray
+        case .feature(let feature): feature.tint
+        }
+    }
+}
+
+extension Feature {
+    var systemImage: String {
+        switch self {
+        case .highlight: "cursorarrow.rays"
         case .ripple: "dot.radiowaves.left.and.right"
         case .spotlight: "circle.dashed"
         case .zoom: "plus.magnifyingglass"
@@ -35,16 +40,13 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 
     var tint: Color {
         switch self {
-        case .general: .gray
-        case .cursor: .yellow
+        case .highlight: .yellow
         case .ripple: .blue
         case .spotlight: .indigo
         case .zoom: .teal
         case .webcam: .pink
         }
     }
-
-    static let features: [SettingsSection] = [.cursor, .ripple, .spotlight, .zoom, .webcam]
 }
 
 @MainActor

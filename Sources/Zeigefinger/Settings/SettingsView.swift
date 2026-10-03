@@ -16,8 +16,8 @@ struct SettingsView: View {
                     SidebarRow(section: .general)
                 }
                 Section {
-                    ForEach(SettingsSection.features) { section in
-                        SidebarRow(section: section)
+                    ForEach(Feature.allCases, id: \.self) { feature in
+                        SidebarRow(section: .feature(feature))
                     }
                 }
             }
@@ -43,11 +43,11 @@ struct SettingsView: View {
     private func detail(for section: SettingsSection) -> some View {
         switch section {
         case .general: generalPane
-        case .cursor: cursorPane
-        case .ripple: ripplePane
-        case .spotlight: spotlightPane
-        case .zoom: zoomPane
-        case .webcam: webcamPane
+        case .feature(.highlight): cursorPane
+        case .feature(.ripple): ripplePane
+        case .feature(.spotlight): spotlightPane
+        case .feature(.zoom): zoomPane
+        case .feature(.webcam): webcamPane
         }
     }
 
