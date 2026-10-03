@@ -9,7 +9,7 @@ final class CursorHighlightLayer: CALayer {
         cornerCurve = .continuous
         backgroundColor = highlight.isFilled ? color : nil
         borderColor = color
-        borderWidth = highlight.ringWidth
+        borderWidth = highlight.outlineWidth
         opacity = Float(highlight.opacity)
     }
 }

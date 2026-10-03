@@ -5,7 +5,8 @@ import Testing
 @Test func defaultsMatchAgreedValues() {
     let settings = AppSettings()
     #expect(settings.highlightEnabled)
-    #expect(settings.highlight.shape == .ring)
+    #expect(settings.highlight.shape == .circle)
+    #expect(!settings.highlight.isFilled)
     #expect(settings.highlight.color.hex == "#FFD60A")
     #expect(settings.highlight.size == 56)
     #expect(settings.highlight.opacity == 0.6)
@@ -14,7 +15,8 @@ import Testing
 @Test func roundTripsThroughJSON() {
     var settings = AppSettings()
     settings.highlightEnabled = false
-    settings.highlight.shape = .squircle
+    settings.highlight.shape = .square
+    settings.highlight.isFilled = true
     settings.highlight.size = 80
     #expect(AppSettings.decoded(from: settings.encoded()) == settings)
 }
@@ -38,10 +40,15 @@ import Testing
     highlight.size = 60
     highlight.shape = .circle
     #expect(highlight.cornerRadius == 30)
-    #expect(highlight.isFilled)
-    highlight.shape = .ring
-    #expect(highlight.ringWidth == 6)
-    #expect(!highlight.isFilled)
-    highlight.shape = .squircle
+    highlight.shape = .square
     #expect(highlight.cornerRadius == 18)
+}
+
+@Test func fillControlsOutline() {
+    var highlight = HighlightSettings()
+    highlight.size = 60
+    highlight.isFilled = false
+    #expect(highlight.outlineWidth == 6)
+    highlight.isFilled = true
+    #expect(highlight.outlineWidth == 0)
 }
