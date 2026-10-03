@@ -7,13 +7,31 @@ import ZeigefingerCore
 @Observable
 final class SettingsStore {
     private static let defaultsKey = "settings"
+    private static let saveDelay: Duration = .milliseconds(500)
+
+    private var pendingSave: Task<Void, Never>?
 
     var settings: AppSettings {
-        didSet { UserDefaults.standard.set(settings.encoded(), forKey: Self.defaultsKey) }
+        didSet { scheduleSave() }
     }
 
     init() {
         settings = AppSettings.decoded(from: UserDefaults.standard.data(forKey: Self.defaultsKey))
+    }
+
+    func save() {
+        pendingSave?.cancel()
+        pendingSave = nil
+        UserDefaults.standard.set(settings.encoded(), forKey: Self.defaultsKey)
+    }
+
+    private func scheduleSave() {
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: Self.saveDelay)
+            guard !Task.isCancelled else { return }
+            self?.save()
+        }
     }
 
     func reset(_ group: SettingsGroup) {

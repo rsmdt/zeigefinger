@@ -11,6 +11,7 @@ final class WebcamController {
     private var appliedWebcam: WebcamSettings?
     private var isShowing = false
     private var settingsObservation: Task<Void, Never>?
+    private var cameraRequest: Task<Void, Never>?
 
     init(store: SettingsStore, status: SystemStatus) {
         self.store = store
@@ -43,7 +44,9 @@ final class WebcamController {
         case .allowed:
             show(webcam)
         case .notAsked:
-            Task {
+            guard cameraRequest == nil else { return }
+            cameraRequest = Task {
+                defer { cameraRequest = nil }
                 let state = await status.requestCamera()
                 guard store.settings.webcamEnabled else { return }
                 if state == .allowed {
@@ -63,7 +66,9 @@ final class WebcamController {
     }
 
     private func show(_ webcam: WebcamSettings) {
-        status.problems[.webcam] = nil
+        if status.problems[.webcam] != nil {
+            status.problems[.webcam] = nil
+        }
         if appliedWebcam?.cameraID != webcam.cameraID || !isShowing {
             camera.start(cameraID: webcam.cameraID)
         }
