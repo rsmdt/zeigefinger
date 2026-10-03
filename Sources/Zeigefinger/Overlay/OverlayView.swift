@@ -8,6 +8,7 @@ final class OverlayView: NSView {
     let spotlightLayer = SpotlightLayer()
     let rippleHostLayer = CALayer()
     let highlightLayer = CursorHighlightLayer()
+    let lensView = LensView()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -23,6 +24,12 @@ final class OverlayView: NSView {
         layer?.addSublayer(spotlightLayer)
         layer?.addSublayer(rippleHostLayer)
         layer?.addSublayer(highlightFadeLayer)
+        addSubview(lensView)
+        zoomLayer.zPosition = 0
+        spotlightLayer.zPosition = 1
+        lensView.layer?.zPosition = 2
+        rippleHostLayer.zPosition = 3
+        highlightFadeLayer.zPosition = 4
     }
 
     @available(*, unavailable)
@@ -43,7 +50,7 @@ final class OverlayView: NSView {
             highlightLayer.apply(settings.highlight)
             spotlightLayer.apply(settings.spotlight, geometry: spotlightGeometry)
             spotlightLayer.isHidden = !settings.spotlightEnabled
-            zoomLayer.isHidden = !settings.zoomEnabled
+            zoomLayer.isHidden = !(settings.zoomEnabled && settings.zoom.mode == .fullScreen)
         }
     }
 }

@@ -139,15 +139,30 @@ struct SettingsView: View {
             Section {
                 FeatureToggle(
                     .zoom,
-                    detail: "Magnifies the area around the pointer. Needs Screen Recording, asked when you enable it.",
+                    detail:
+                        "Magnifies the area around the pointer, in a lens or across the screen. Needs Screen Recording, asked when you enable it.",
                     isOn: $store.settings.zoomEnabled
                 )
                 FeatureProblemRow(feature: .zoom, status: status)
             }
             ResettableSection("Magnification", reset: { store.reset(.zoomMagnification) }) {
+                Picker("Mode", selection: $store.settings.zoom.mode) {
+                    Text("Lens").tag(ZoomMode.lens)
+                    Text("Full screen").tag(ZoomMode.fullScreen)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
                 SliderRow("Level", value: $store.settings.zoom.level, in: ZoomSettings.levelRange, step: 0.25) {
                     $0.formatted(.number.precision(.fractionLength(2))) + "×"
                 }
+                Group {
+                    Picker("Lens shape", selection: $store.settings.zoom.lensShape) {
+                        Text("Circle").tag(LensShape.circle)
+                        Text("Rounded square").tag(LensShape.roundedSquare)
+                    }
+                    SliderRow("Lens size", value: $store.settings.zoom.lensSize, in: ZoomSettings.lensSizeRange)
+                }
+                .disabled(store.settings.zoom.mode != .lens)
             }
         }
     }

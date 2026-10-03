@@ -3,13 +3,13 @@ import CoreMedia
 import ScreenCaptureKit
 
 final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    private let layer: CALayer
+    private let layers: [CALayer]
     private let onStop: @MainActor (any Error) -> Void
     private let queue = DispatchQueue(label: "com.r16t.zeigefinger.zoom")
     private var stream: SCStream?
 
-    init(layer: CALayer, onStop: @escaping @MainActor (any Error) -> Void) {
-        self.layer = layer
+    init(layers: [CALayer], onStop: @escaping @MainActor (any Error) -> Void) {
+        self.layers = layers
         self.onStop = onStop
     }
 
@@ -39,7 +39,9 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
         try? await stream?.stopCapture()
         stream = nil
         CATransaction.withoutActions {
-            layer.contents = nil
+            for layer in layers {
+                layer.contents = nil
+            }
         }
     }
 
@@ -57,7 +59,9 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
             let surface = CVPixelBufferGetIOSurface(pixelBuffer)?.takeUnretainedValue()
         else { return }
         CATransaction.withoutActions {
-            layer.contents = surface
+            for layer in layers {
+                layer.contents = surface
+            }
         }
     }
 }
@@ -69,13 +73,13 @@ final class ZoomEngine {
     private var generation = 0
     private(set) var isRunning = false
 
-    func start(screens: [NSScreen], layers: [CALayer], onFailure: @escaping @MainActor (any Error) -> Void) {
+    func start(screens: [NSScreen], layers: [[CALayer]], onFailure: @escaping @MainActor (any Error) -> Void) {
         stop()
         generation += 1
         let currentGeneration = generation
         isRunning = true
         let ownBundleID = Bundle.main.bundleIdentifier
-        let targets = zip(screens, layers).map { (displayID: $0.displayID, scale: $0.backingScaleFactor, layer: $1) }
+        let targets = zip(screens, layers).map { (displayID: $0.displayID, scale: $0.backingScaleFactor, layers: $1) }
         startTask = Task { [weak self] in
             var started: [ZoomStream] = []
             do {
@@ -86,7 +90,7 @@ final class ZoomEngine {
                     guard let display = content.displays.first(where: { $0.displayID == target.displayID }) else {
                         continue
                     }
-                    let stream = ZoomStream(layer: target.layer) { [weak self] error in
+                    let stream = ZoomStream(layers: target.layers) { [weak self] error in
                         guard let self, generation == currentGeneration else { return }
                         stop()
                         onFailure(error)

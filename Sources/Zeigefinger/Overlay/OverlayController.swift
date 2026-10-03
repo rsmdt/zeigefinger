@@ -7,6 +7,7 @@ final class OverlayController {
     private let status: SystemStatus
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
+    private let lensFollower = LensFollower()
     private var overlays: [(screen: NSScreen, panel: OverlayPanel, view: OverlayView)] = []
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
@@ -55,10 +56,11 @@ final class OverlayController {
             entry.view.apply(settings, spotlightGeometry: spotlightGeometry)
         }
         updateZoom(enabled: settings.zoomEnabled)
+        lensFollower.update(settings.zoomEnabled && settings.zoom.mode == .lens ? settings.zoom : nil)
         let pointerOptions = PointerTracker.Options(
             showsHighlight: settings.highlightEnabled,
             showsSpotlight: settings.spotlightEnabled,
-            zoomLevel: settings.zoomEnabled ? settings.zoom.level : nil,
+            zoomLevel: settings.zoomEnabled && settings.zoom.mode == .fullScreen ? settings.zoom.level : nil,
             hiding: settings.hiding
         )
         guard pointerOptions != appliedPointerOptions else { return }
@@ -82,7 +84,10 @@ final class OverlayController {
         }
         guard restart || !zoomEngine.isRunning else { return }
         status.problems[.zoom] = nil
-        zoomEngine.start(screens: overlays.map(\.screen), layers: overlays.map(\.view.zoomLayer)) { [weak self] error in
+        zoomEngine.start(
+            screens: overlays.map(\.screen),
+            layers: overlays.map { [$0.view.zoomLayer, $0.view.lensView.contentLayer] }
+        ) { [weak self] error in
             self?.zoomFailed("\(Feature.zoom.title) stopped: \(error.localizedDescription)")
         }
     }
@@ -103,6 +108,7 @@ final class OverlayController {
             panel.orderFrontRegardless()
             return (screen, panel, view)
         }
+        lensFollower.setTargets(overlays.map { LensFollower.Target(screen: $0.screen, lensView: $0.view.lensView) })
         pointerTracker.setTargets(
             overlays.map { entry in
                 PointerTracker.Target(
