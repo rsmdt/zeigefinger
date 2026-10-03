@@ -16,6 +16,14 @@ final class SettingsStore {
         settings = AppSettings.decoded(from: UserDefaults.standard.data(forKey: Self.defaultsKey))
     }
 
+    func reset(_ group: SettingsGroup) {
+        group.reset(&settings)
+    }
+
+    func resetAll() {
+        settings = AppSettings()
+    }
+
     func binding<Value>(_ keyPath: WritableKeyPath<AppSettings, Value>) -> Binding<Value> {
         Binding(
             get: { self.settings[keyPath: keyPath] },

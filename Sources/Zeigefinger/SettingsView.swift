@@ -113,12 +113,14 @@ struct SettingsView: View {
                     isOn: $store.settings.highlightEnabled
                 )
             }
-            Section("Appearance") {
+            ResettableSection("Appearance", reset: { store.reset(.highlightAppearance) }) {
                 Picker("Shape", selection: $store.settings.highlight.shape) {
                     ForEach(HighlightShape.allCases, id: \.self) { shape in
                         Text(shape.rawValue.capitalized).tag(shape)
                     }
                 }
+                Toggle("Fill", isOn: $store.settings.highlight.isFilled)
+                    .toggleStyle(.switch)
                 ColorPicker("Color", selection: colorBinding(\.highlight.color), supportsOpacity: false)
                 SliderRow("Size", value: $store.settings.highlight.size, in: HighlightSettings.sizeRange)
                 SliderRow("Opacity", value: $store.settings.highlight.opacity, in: HighlightSettings.opacityRange)
@@ -135,7 +137,8 @@ struct SettingsView: View {
                     isOn: $store.settings.rippleEnabled
                 )
             }
-            Section("Colors") {
+            ResettableSection("Appearance", reset: { store.reset(.rippleAppearance) }) {
+                SliderRow("Size", value: $store.settings.ripple.size, in: RippleSettings.sizeRange)
                 ColorPicker("Left click", selection: colorBinding(\.ripple.leftColor), supportsOpacity: false)
                 ColorPicker("Right click", selection: colorBinding(\.ripple.rightColor), supportsOpacity: false)
             }
@@ -151,8 +154,8 @@ struct SettingsView: View {
                     isOn: $store.settings.spotlightEnabled
                 )
             }
-            Section("Appearance") {
-                SliderRow("Radius", value: $store.settings.spotlight.radius, in: SpotlightSettings.radiusRange)
+            ResettableSection("Appearance", reset: { store.reset(.spotlightAppearance) }) {
+                SliderRow("Size", value: $store.settings.spotlight.radius, in: SpotlightSettings.radiusRange)
                 SliderRow("Dim strength", value: $store.settings.spotlight.dim, in: SpotlightSettings.dimRange)
                 SliderRow("Edge softness", value: $store.settings.spotlight.softness, in: SpotlightSettings.softnessRange)
             }
@@ -176,7 +179,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("Magnification") {
+            ResettableSection("Magnification", reset: { store.reset(.zoomMagnification) }) {
                 LabeledContent("Level") {
                     HStack {
                         Slider(value: $store.settings.zoom.level, in: ZoomSettings.levelRange, step: 0.25)
@@ -207,7 +210,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("Camera") {
+            ResettableSection("Camera", reset: { store.reset(.webcamCamera) }) {
                 Picker("Camera", selection: $store.settings.webcam.cameraID) {
                     Text("System default").tag(String?.none)
                     ForEach(status.cameras, id: \.uniqueID) { camera in
@@ -220,18 +223,12 @@ struct SettingsView: View {
                 }
                 .toggleStyle(.switch)
             }
-            Section("Bubble") {
+            ResettableSection("Bubble", reset: { store.reset(.webcamBubble) }) {
                 Picker("Shape", selection: $store.settings.webcam.shape) {
                     Text("Circle").tag(BubbleShape.circle)
                     Text("Rounded rectangle").tag(BubbleShape.roundedRectangle)
                 }
-                Picker("Size", selection: $store.settings.webcam.size) {
-                    Text("S").tag(BubbleSize.small)
-                    Text("M").tag(BubbleSize.medium)
-                    Text("L").tag(BubbleSize.large)
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
+                SliderRow("Size", value: $store.settings.webcam.size, in: WebcamSettings.sizeRange)
             }
         }
     }
@@ -250,7 +247,7 @@ struct SettingsView: View {
                     KeyboardShortcuts.Recorder(feature.title, name: feature.shortcut)
                 }
             } header: {
-                Text("Shortcuts")
+                ResettableHeader("Shortcuts", reset: Hotkeys.resetToDefaults)
             } footer: {
                 Text("Each shortcut enables or disables its feature from any app.")
                     .foregroundStyle(.secondary)
@@ -274,7 +271,27 @@ struct SettingsView: View {
                 Text("\(Feature.highlight.title), \(Feature.ripple.title) and \(Feature.spotlight.title) need no permissions.")
                     .foregroundStyle(.secondary)
             }
+            Section {
+                LabeledContent {
+                    Button("Reset All Settings…", action: confirmResetAll)
+                } label: {
+                    Text("Reset all settings")
+                    Text("Returns every setting and shortcut to its default. Start at login and permissions stay as they are.")
+                }
+            }
         }
+    }
+
+    private func confirmResetAll() {
+        let alert = NSAlert()
+        alert.messageText = "Reset all settings?"
+        alert.informativeText = "Every setting and shortcut returns to its default. Start at login and permissions stay as they are."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "Reset")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        store.resetAll()
+        Hotkeys.resetToDefaults()
     }
 
     private func colorBinding(_ keyPath: WritableKeyPath<AppSettings, RGBAColor>) -> Binding<Color> {
@@ -319,6 +336,46 @@ private struct FeatureToggle: View {
             Text(detail)
         }
         .toggleStyle(.switch)
+    }
+}
+
+private struct ResettableSection<Content: View>: View {
+    let title: String
+    let reset: () -> Void
+    @ViewBuilder let content: Content
+
+    init(_ title: String, reset: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.reset = reset
+        self.content = content()
+    }
+
+    var body: some View {
+        Section {
+            content
+        } header: {
+            ResettableHeader(title, reset: reset)
+        }
+    }
+}
+
+private struct ResettableHeader: View {
+    let title: String
+    let reset: () -> Void
+
+    init(_ title: String, reset: @escaping () -> Void) {
+        self.title = title
+        self.reset = reset
+    }
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Button("Reset", action: reset)
+                .buttonStyle(.link)
+                .controlSize(.small)
+        }
     }
 }
 

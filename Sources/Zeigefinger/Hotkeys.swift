@@ -14,6 +14,10 @@ extension KeyboardShortcuts.Name {
 
 @MainActor
 enum Hotkeys {
+    static func resetToDefaults() {
+        KeyboardShortcuts.reset(Feature.allCases.map(\.shortcut))
+    }
+
     private static let shortcutDidChange = Notification.Name("KeyboardShortcuts_shortcutByNameDidChange")
 
     static func register(store: SettingsStore, status: SystemStatus) {
