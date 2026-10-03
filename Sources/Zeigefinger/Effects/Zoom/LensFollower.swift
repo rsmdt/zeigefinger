@@ -49,7 +49,7 @@ final class LensFollower: NSObject {
     private func applyShape() {
         guard let zoom else { return }
         for target in targets {
-            target.lensView.apply(cornerRadius: zoom.lensCornerRadius)
+            target.lensView.apply(effect: zoom.lensEffect, cornerRadius: zoom.lensCornerRadius)
         }
     }
 
@@ -128,7 +128,7 @@ final class LensFollower: NSObject {
                 other.lensView.isHidden = true
             }
             target.lensView.frame = CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size)
-            target.lensView.contentLayer.contentsRect = ZoomGeometry.unitRect(source, in: screenFrame.size)
+            target.lensView.setContentsRect(ZoomGeometry.unitRect(source, in: screenFrame.size))
             target.lensView.isHidden = false
         }
     }

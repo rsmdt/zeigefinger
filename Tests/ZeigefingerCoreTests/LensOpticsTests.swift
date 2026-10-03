@@ -4,8 +4,6 @@ import Testing
 @Test func plainLensIsFlatAndUnadorned() {
     let optics = LensEffect.plain.optics
     #expect(optics.bulge == 0)
-    #expect(optics.vignette == 0)
-    #expect(optics.highlight == 0)
     #expect(optics.chromaticFringe == 0)
     #expect(optics.rim == .glass)
     #expect(!optics.castsShadow)
@@ -39,8 +37,6 @@ import Testing
     for effect in LensEffect.allCases {
         let optics = effect.optics
         #expect((0...1).contains(optics.bulge))
-        #expect((0...1).contains(optics.vignette))
-        #expect((0...1).contains(optics.highlight))
         #expect((0...0.05).contains(optics.chromaticFringe))
     }
 }

@@ -156,6 +156,12 @@ struct SettingsView: View {
                     $0.formatted(.number.precision(.fractionLength(2))) + "×"
                 }
                 Group {
+                    Picker("Lens effect", selection: $store.settings.zoom.lensEffect) {
+                        Text("Plain").tag(LensEffect.plain)
+                        Text("Magnifying glass").tag(LensEffect.magnifyingGlass)
+                        Text("Fisheye").tag(LensEffect.fisheye)
+                        Text("Loupe").tag(LensEffect.loupe)
+                    }
                     Picker("Lens shape", selection: $store.settings.zoom.lensShape) {
                         Text("Circle").tag(LensShape.circle)
                         Text("Rounded square").tag(LensShape.roundedSquare)

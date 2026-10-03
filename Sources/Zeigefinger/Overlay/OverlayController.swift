@@ -86,7 +86,7 @@ final class OverlayController {
         status.problems[.zoom] = nil
         zoomEngine.start(
             screens: overlays.map(\.screen),
-            layers: overlays.map { [$0.view.zoomLayer, $0.view.lensView.contentLayer] }
+            layers: overlays.map { [$0.view.zoomLayer] + $0.view.lensView.contentLayers }
         ) { [weak self] error in
             self?.zoomFailed("\(Feature.zoom.title) stopped: \(error.localizedDescription)")
         }
