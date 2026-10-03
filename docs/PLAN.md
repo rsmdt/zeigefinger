@@ -19,7 +19,7 @@ for the reasons behind the stack.
 
 | Concern | Choice |
 |---|---|
-| Build | Swift Package Manager, Command Line Tools only (no Xcode) |
+| Build | Swift Package Manager with Xcode's toolchain, no Xcode project (D7) |
 | App shell | SwiftUI `MenuBarExtra` + `Settings` scene, `LSUIElement` |
 | Settings storage | `@Observable` store persisted in `UserDefaults` |
 | Overlays | AppKit `NSPanel` per screen, Core Animation layers |
@@ -30,7 +30,7 @@ for the reasons behind the stack.
 | Glass | `NSGlassEffectView` / SwiftUI `glassEffect` |
 | Shortcuts | [`sindresorhus/KeyboardShortcuts`](https://github.com/sindresorhus/KeyboardShortcuts) |
 | Tests | Swift Testing |
-| Icon | `.icns` placeholder via `iconutil`; `.icon` later (needs Xcode `actool` once) |
+| Icon | `.icon` via Xcode's `actool` (not created yet) |
 
 ## Project layout
 
@@ -161,7 +161,7 @@ Launch at login (`SMAppService`) is already done, as "Start at Login" in the men
   `ZeigefingerCore` and unit-test it, especially with multiple displays.
 - **Capture checks:** to verify overlays with `screencapture` from a terminal, grant the terminal app
   Screen Recording permission.
-- **Without Xcode:** no SwiftUI previews, no SwiftUI property-wrapper macros (D17) and no Instruments.
-  Use `top -pid`, `sample` and `powermetrics` for performance checks.
-- **CI:** `.github/workflows/ci.yml` runs `just test`, `just zip` and `just verify` on GitHub's
-  `macos-26` runner. Overlay, camera, zoom and permission behavior is checked manually.
+- **Toolchain:** builds use Xcode's toolchain via `xcode-select` (D7); no Xcode project. Use
+  Instruments, or `top -pid`, `sample` and `powermetrics`, for performance checks.
+- **CI:** `.github/workflows/ci.yml` runs `just check`, `just zip`, `just verify` and `just smoke` on
+  GitHub's `macos-26` runner. Overlay, camera, zoom and permission behavior is checked manually.

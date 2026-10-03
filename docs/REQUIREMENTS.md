@@ -28,7 +28,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 |---|---|
 | Platform | macOS 26 (Tahoe) and newer |
 | Language / UI | Swift 6, SwiftUI + AppKit |
-| Build | Swift Package Manager + `just` recipes (tools via mise), no Xcode required |
+| Build | Swift Package Manager + `just` recipes (tools via mise), Xcode as toolchain, no Xcode project |
 | Distribution | Direct download (DMG), not sandboxed, hardened runtime |
 | Signing (dev) | Self-signed "Zeigefinger Development" identity (`just dev-cert`), ad-hoc fallback; see D11 |
 | Signing (release) | Developer ID + notarization (deferred) |
@@ -130,7 +130,7 @@ notarization, DMG, auto-updates, final icon) is not part of this definition.
 6. **Permissions only when needed** — highlight, spotlight and ripple need none; the Camera prompt
    appears only when the webcam is turned on; the Screen Recording prompt only when zoom is turned on.
 7. **Light and private** — under 2% CPU while the cursor moves; no data collection or sharing.
-8. **Builds without Xcode** — `just app` produces a signed `Zeigefinger.app` that runs on
+8. **Builds without an Xcode project** — `just app` produces a signed `Zeigefinger.app` that runs on
    macOS 26+, and `swift test` passes.
 
 ## Open questions
@@ -150,4 +150,4 @@ To be answered by the product owner before the phase that needs them.
 - `NSWindow.sharingType = .none` may be ignored by ScreenCaptureKit-based capture on macOS 15+,
   so the Settings window could appear in full-screen shares.
 - A global mouse-down monitor may require a permission; if so, click feedback falls back to an event tap.
-- The `.icon` (Icon Composer) format needs `actool` from Xcode; a `.icns` placeholder is used until then.
+- The app has no icon yet; the `.icon` (Icon Composer) format is compiled with Xcode's `actool` (D7, D9).

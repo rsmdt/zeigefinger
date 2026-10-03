@@ -38,8 +38,8 @@ Permissions are only requested when you first turn on the feature that needs the
 ## Requirements
 
 - macOS 26 (Tahoe) or newer
-- To build: the Command Line Tools (`xcode-select --install`) and [mise](https://mise.jdx.dev).
-  Xcode is not needed.
+- To build: Xcode 26 or newer, used only as the toolchain (`sudo xcode-select --switch /Applications/Xcode.app`),
+  and [mise](https://mise.jdx.dev). There is no Xcode project; everything builds with SwiftPM and `just`.
 
 ## Build and run
 

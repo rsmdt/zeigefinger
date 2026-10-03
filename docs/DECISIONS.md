@@ -45,13 +45,15 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Why:** Excluding the app avoids a feedback loop while the overlay itself still appears in the
   user's screen share. Frames arrive as IOSurfaces and go straight into a layer.
 
-## D7 — No Xcode
+## D7 — Xcode as toolchain, no Xcode project
 
-- **Decision:** Build with Swift Package Manager and `just` recipes; Command Line Tools only.
-- **Why:** The Command Line Tools include the macOS SDK, Swift Testing, `codesign`, `notarytool`,
-  `stapler`, `iconutil` and `hdiutil`. A `Package.swift` is plain text and easy to review, unlike
-  `.pbxproj` files.
-- **Cost:** No SwiftUI previews, no Instruments, no `actool` (asset catalogs, `.icon` format).
+- **Decision:** Build with Swift Package Manager and `just` recipes using Xcode's toolchain
+  (`sudo xcode-select --switch /Applications/Xcode.app`). No `.xcodeproj` / `.pbxproj` files.
+- **Why:** A `Package.swift` is plain text and easy to review. Xcode's toolchain adds what the Command
+  Line Tools lack: the SwiftUI, Previews and Swift Testing macro plugins, Instruments and `actool`,
+  and it matches the Xcode on the CI runner.
+- **Previously:** Command Line Tools only. That blocked current KeyboardShortcuts releases (D16),
+  `@State` and previews, and needed a Swift Testing plugin-path workaround (D17).
 
 ## D8 — macOS 26 minimum
 
@@ -101,31 +103,27 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Decision:** `mise.toml` declares project tools; a `Justfile` holds all repeatable commands.
 - **Why:** SwiftPM has no scripts section, and `swift run` starts a bare executable without a bundle
   ID, `Info.plist`, entitlements or its own permissions. `just` gives one readable list of commands;
-  mise installs it automatically, as in the owner's other projects. Swift itself comes from the
-  Command Line Tools, not mise.
+  mise installs it automatically, as in the owner's other projects. Swift itself comes from
+  Xcode's toolchain (D7), not mise.
 - **Rejected:** Makefile (harder syntax), shell scripts in `scripts/` (no single overview),
   SwiftPM command plugins (sandboxed, awkward for code signing).
 
-## D16 — `KeyboardShortcuts` pinned to 1.10.0
+## D16 — `KeyboardShortcuts` pinned to 3.1.0
 
-- **Decision:** Use `exact: "1.10.0"`.
-- **Why:** Every 2.x and 3.x release (checked up to 3.1.0) has an unguarded `#Preview` in
-  `Recorder.swift`. It needs Xcode's `PreviewsMacros` plugin, which the Command Line Tools don't ship
-  (D7). 1.10.0 has no `#Preview`.
-- **Coupling to check on any upgrade:**
-  - `Shortcuts/Hotkeys.swift` observes the library's internal notification name
-    `KeyboardShortcuts_shortcutByNameDidChange` to refresh the menu.
-  - `Shortcuts/KeyboardShortcuts+SwiftUI.swift` derives the menu's key equivalent by parsing
-    `Shortcut.description`.
-  - `Hotkeys` relies on `onKeyUp(for:)` and `reset(_:)`.
-- **Revisit:** when a release guards `#Preview` or the project adopts Xcode.
+- **Decision:** Use `exact: "3.1.0"`.
+- **Why:** Current release; with Xcode's toolchain (D7) its `#Preview` builds. Its public
+  `globalKeyboardShortcut(_:)` modifier shows each shortcut in the menu and follows changes.
+- **Check on any upgrade:** `onKeyUp(for:)`, `reset(_:)`, `globalKeyboardShortcut(_:)` and the
+  `Recorder`; then test the five shortcuts, the menu labels and recording in Settings.
+- **Previously:** pinned to 1.10.0, the last release without `#Preview`, which needed parsing
+  `Shortcut.description` and listening to the library's internal change notification.
 
-## D17 — No SwiftUI property-wrapper macros; explicit Swift Testing plugin path
+## D17 — Command Line Tools workarounds (superseded by D7)
 
-- **Decision:** Don't use `@State` and the other macros from `SwiftUIMacros`; keep view state in `@Observable`
-  models. The test target passes `-plugin-path` to the Command Line Tools' `plugins/testing` directory.
-- **Why:** The Command Line Tools (27.0) don't ship the `SwiftUIMacros` plugin, and the Swift Build
-  backend doesn't find `TestingMacros` without the explicit path.
+- **Previously:** No SwiftUI property-wrapper macros (`@State`), and the test target passed
+  `-plugin-path` to the Command Line Tools' Swift Testing plugins.
+- **Now:** Both workarounds are gone with Xcode's toolchain. Existing `@Observable` models for view
+  state (`SettingsNavigation`, `SystemStatus`) stay; new UI may use `@State` where it fits.
 
 ## D18 — No data sharing instead of no networking
 
