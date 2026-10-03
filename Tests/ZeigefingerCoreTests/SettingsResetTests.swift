@@ -2,58 +2,42 @@ import Foundation
 import Testing
 @testable import ZeigefingerCore
 
-private func customized() -> AppSettings {
-    var settings = AppSettings()
-    settings.highlightEnabled = false
-    settings.highlight.shape = .square
-    settings.highlight.size = 120
-    settings.ripple.size = 150
-    settings.ripple.leftColor = RGBAColor(hex: "#00FF00")!
-    settings.spotlight.radius = 300
-    settings.zoom.level = 3.5
-    settings.webcam.cameraID = "camera-1"
-    settings.webcam.isMirrored = false
-    settings.webcam.shape = .roundedRectangle
-    settings.webcam.size = 350
-    settings.webcam.placement = BubblePlacement(displayID: 3, relativeX: 0, relativeY: 1)
-    settings.hiding.hidesWhenInactive = false
-    settings.hiding.delay = 8
-    return settings
+@Test(arguments: SettingsGroup.allCases)
+func groupResetRestoresOnlyItsOwnFields(group: SettingsGroup) {
+    let defaults = AppSettings()
+    var expected = customizedSettings()
+    switch group {
+    case .highlightAppearance:
+        expected.highlight = defaults.highlight
+    case .rippleAppearance:
+        expected.ripple = defaults.ripple
+    case .spotlightAppearance:
+        expected.spotlight = defaults.spotlight
+    case .zoomMagnification:
+        expected.zoom = defaults.zoom
+    case .webcamCamera:
+        expected.webcam.cameraID = defaults.webcam.cameraID
+        expected.webcam.isMirrored = defaults.webcam.isMirrored
+    case .webcamBubble:
+        expected.webcam.shape = defaults.webcam.shape
+        expected.webcam.size = defaults.webcam.size
+    case .hiding:
+        expected.hiding = defaults.hiding
+    }
+    var settings = customizedSettings()
+    group.reset(&settings)
+    #expect(settings == expected)
 }
 
-@Test func eachGroupResetsOnlyItsOwnValues() {
-    for group in SettingsGroup.allCases {
-        var settings = customized()
-        group.reset(&settings)
-        let untouched = customized()
-        switch group {
-        case .highlightAppearance:
-            #expect(settings.highlight == HighlightSettings())
-            #expect(settings.ripple == untouched.ripple)
-        case .rippleAppearance:
-            #expect(settings.ripple == RippleSettings())
-            #expect(settings.highlight == untouched.highlight)
-        case .spotlightAppearance:
-            #expect(settings.spotlight == SpotlightSettings())
-            #expect(settings.zoom == untouched.zoom)
-        case .zoomMagnification:
-            #expect(settings.zoom == ZoomSettings())
-            #expect(settings.spotlight == untouched.spotlight)
-        case .webcamCamera:
-            #expect(settings.webcam.cameraID == nil)
-            #expect(settings.webcam.isMirrored)
-            #expect(settings.webcam.size == 350)
-        case .webcamBubble:
-            #expect(settings.webcam.shape == .circle)
-            #expect(settings.webcam.size == 200)
-            #expect(settings.webcam.cameraID == "camera-1")
-        case .hiding:
-            #expect(settings.hiding == HidingSettings())
-            #expect(settings.zoom == untouched.zoom)
-        }
-        #expect(settings.highlightEnabled == false)
-        #expect(settings.webcam.placement == untouched.webcam.placement)
-    }
+@Test func customizedSettingsDifferFromDefaultsInEveryGroup() {
+    let settings = customizedSettings()
+    let defaults = AppSettings()
+    #expect(settings.highlight != defaults.highlight)
+    #expect(settings.ripple != defaults.ripple)
+    #expect(settings.spotlight != defaults.spotlight)
+    #expect(settings.webcam != defaults.webcam)
+    #expect(settings.zoom != defaults.zoom)
+    #expect(settings.hiding != defaults.hiding)
 }
 
 @Test func shapesAreCircleThenSquare() {

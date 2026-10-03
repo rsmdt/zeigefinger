@@ -12,12 +12,8 @@ import Testing
     #expect(settings.highlight.opacity == 0.6)
 }
 
-@Test func roundTripsThroughJSON() {
-    var settings = AppSettings()
-    settings.highlightEnabled = false
-    settings.highlight.shape = .square
-    settings.highlight.isFilled = true
-    settings.highlight.size = 80
+@Test func everyFieldRoundTripsThroughJSON() {
+    let settings = customizedSettings()
     #expect(AppSettings.decoded(from: settings.encoded()) == settings)
 }
 
