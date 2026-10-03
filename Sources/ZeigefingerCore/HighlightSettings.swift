@@ -15,7 +15,7 @@ public struct HighlightSettings: Codable, Equatable, Sendable {
 
     public var shape: HighlightShape = .circle
     public var isFilled = false
-    public var color = RGBAColor(hex: "#FFD60A")!
+    public var color = RGBAColor(rgb: 0xFFD60A)
     public var size: Double = 56 {
         didSet { size = size.clamped(to: Self.sizeRange) }
     }

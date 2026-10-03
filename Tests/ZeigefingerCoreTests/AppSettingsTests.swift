@@ -14,9 +14,10 @@ import Testing
     #expect(settings.webcam.placement == .defaultPlacement)
 }
 
-@Test func everyFieldRoundTripsThroughJSON() {
+@Test func everyFieldRoundTripsThroughJSON() throws {
     let settings = customizedSettings()
-    #expect(AppSettings.decoded(from: settings.encoded()) == settings)
+    let data = try #require(settings.encoded())
+    #expect(AppSettings.decoded(from: data) == settings)
 }
 
 @Test func fallsBackToDefaultsForMissingOrCorruptData() {

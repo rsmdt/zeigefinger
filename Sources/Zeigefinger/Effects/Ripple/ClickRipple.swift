@@ -22,7 +22,7 @@ enum ClickRipple {
         fade.toValue = 0
         let group = CAAnimationGroup()
         group.animations = [scale, fade]
-        group.duration = settings.duration
+        group.duration = RippleSettings.duration
         group.timingFunction = CAMediaTimingFunction(name: .easeOut)
 
         CATransaction.begin()

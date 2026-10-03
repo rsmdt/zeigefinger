@@ -13,7 +13,6 @@ func customizedSettings() -> AppSettings {
     settings.ripple.leftColor = RGBAColor(red: 0, green: 1, blue: 0)
     settings.ripple.rightColor = RGBAColor(red: 1, green: 0, blue: 1)
     settings.ripple.size = 150
-    settings.ripple.duration = 0.8
     settings.spotlightEnabled = true
     settings.spotlight.radius = 300
     settings.spotlight.dim = 0.3

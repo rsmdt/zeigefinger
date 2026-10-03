@@ -38,7 +38,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         return settings
     }
 
-    public func encoded() -> Data {
-        (try? JSONEncoder().encode(self)) ?? Data()
+    public func encoded() -> Data? {
+        try? JSONEncoder().encode(self)
     }
 }

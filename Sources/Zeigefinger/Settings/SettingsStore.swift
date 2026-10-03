@@ -22,7 +22,8 @@ final class SettingsStore {
     func save() {
         pendingSave?.cancel()
         pendingSave = nil
-        UserDefaults.standard.set(settings.encoded(), forKey: Self.defaultsKey)
+        guard let data = settings.encoded() else { return }
+        UserDefaults.standard.set(data, forKey: Self.defaultsKey)
     }
 
     private func scheduleSave() {
