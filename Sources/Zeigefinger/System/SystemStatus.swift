@@ -10,14 +10,20 @@ final class SystemStatus {
     var screenRecording = Permissions.screenRecordingState
     var shortcutRevision = 0
     var startsAtLogin = LoginItem.isEnabled
-    var zoomProblem: String?
-    var webcamProblem: String?
+    var problems: [Feature: String] = [:]
 
     func refresh() {
         cameras = CameraSession.availableCameras()
         camera = Permissions.cameraState
         screenRecording = Permissions.screenRecordingState
         startsAtLogin = LoginItem.isEnabled
+    }
+
+    func state(of permission: Permission) -> PermissionState {
+        switch permission {
+        case .camera: camera
+        case .screenRecording: screenRecording
+        }
     }
 
     func checkCamera() -> PermissionState {

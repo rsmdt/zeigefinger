@@ -60,12 +60,12 @@ final class WebcamController {
     }
 
     private func cameraDenied() {
-        status.webcamProblem = "\(Feature.webcam.title) needs Camera access. Allow Zeigefinger in System Settings."
+        status.problems[.webcam] = "\(Feature.webcam.title) needs Camera access. Allow Zeigefinger in System Settings."
         store.settings.webcamEnabled = false
     }
 
     private func show(_ webcam: WebcamSettings) {
-        status.webcamProblem = nil
+        status.problems[.webcam] = nil
         if appliedWebcam?.cameraID != webcam.cameraID || !isShowing {
             camera.start(cameraID: webcam.cameraID)
         }

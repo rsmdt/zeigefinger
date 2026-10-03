@@ -10,14 +10,7 @@ struct MenuContent: View {
         ForEach(Feature.allCases, id: \.self) { feature in
             Toggle(feature.title, isOn: store.binding(feature.setting))
                 .globalShortcut(feature.shortcut)
-            if feature == .zoom, let zoomProblem = status.zoomProblem {
-                Text(zoomProblem)
-                PermissionActionButton(state: status.screenRecording, settingsURL: Permissions.screenRecordingSettingsURL)
-            }
-            if feature == .webcam, let webcamProblem = status.webcamProblem {
-                Text(webcamProblem)
-                PermissionActionButton(state: status.camera, settingsURL: Permissions.cameraSettingsURL)
-            }
+            FeatureProblemMenuItems(feature: feature, status: status)
         }
         Divider()
         Toggle("Start at Login", isOn: Binding(get: { status.startsAtLogin }, set: { status.setStartsAtLogin($0) }))

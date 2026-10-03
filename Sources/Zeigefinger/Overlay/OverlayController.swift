@@ -83,14 +83,14 @@ final class OverlayController {
             return
         }
         guard restart || !zoomEngine.isRunning else { return }
-        status.zoomProblem = nil
+        status.problems[.zoom] = nil
         zoomEngine.start(screens: screens, layers: panels.map(\.view.zoomLayer)) { [weak self] error in
             self?.zoomFailed("\(Feature.zoom.title) stopped: \(error.localizedDescription)")
         }
     }
 
     private func zoomFailed(_ problem: String) {
-        status.zoomProblem = problem
+        status.problems[.zoom] = problem
         store.settings.zoomEnabled = false
     }
 

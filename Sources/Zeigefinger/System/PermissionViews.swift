@@ -67,3 +67,42 @@ struct PermissionRow: View {
         }
     }
 }
+
+struct FeatureProblemRow: View {
+    let feature: Feature
+    let status: SystemStatus
+
+    var body: some View {
+        if let problem = status.problems[feature] {
+            LabeledContent {
+                FeatureProblemAction(feature: feature, status: status)
+            } label: {
+                Text(problem)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+}
+
+struct FeatureProblemMenuItems: View {
+    let feature: Feature
+    let status: SystemStatus
+
+    var body: some View {
+        if let problem = status.problems[feature] {
+            Text(problem)
+            FeatureProblemAction(feature: feature, status: status)
+        }
+    }
+}
+
+private struct FeatureProblemAction: View {
+    let feature: Feature
+    let status: SystemStatus
+
+    var body: some View {
+        if let permission = feature.requiredPermission {
+            PermissionActionButton(state: status.state(of: permission), settingsURL: permission.settingsURL)
+        }
+    }
+}

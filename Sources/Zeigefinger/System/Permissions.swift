@@ -54,3 +54,26 @@ enum Permissions {
         NSApp.terminate(nil)
     }
 }
+
+enum Permission {
+    case camera
+    case screenRecording
+
+    @MainActor
+    var settingsURL: URL {
+        switch self {
+        case .camera: Permissions.cameraSettingsURL
+        case .screenRecording: Permissions.screenRecordingSettingsURL
+        }
+    }
+}
+
+extension Feature {
+    var requiredPermission: Permission? {
+        switch self {
+        case .webcam: .camera
+        case .zoom: .screenRecording
+        case .highlight, .ripple, .spotlight: nil
+        }
+    }
+}

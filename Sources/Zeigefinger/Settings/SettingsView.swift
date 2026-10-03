@@ -146,14 +146,7 @@ struct SettingsView: View {
                     detail: "Magnifies the area around the pointer. Needs Screen Recording, asked when you enable it.",
                     isOn: $store.settings.zoomEnabled
                 )
-                if let zoomProblem = status.zoomProblem {
-                    LabeledContent {
-                        PermissionActionButton(state: status.screenRecording, settingsURL: Permissions.screenRecordingSettingsURL)
-                    } label: {
-                        Text(zoomProblem)
-                            .foregroundStyle(.red)
-                    }
-                }
+                FeatureProblemRow(feature: .zoom, status: status)
             }
             ResettableSection("Magnification", reset: { store.reset(.zoomMagnification) }) {
                 LabeledContent("Level") {
@@ -177,14 +170,7 @@ struct SettingsView: View {
                     detail: "Your camera in a draggable bubble. Needs Camera access, asked when you enable it.",
                     isOn: $store.settings.webcamEnabled
                 )
-                if let webcamProblem = status.webcamProblem {
-                    LabeledContent {
-                        PermissionActionButton(state: status.camera, settingsURL: Permissions.cameraSettingsURL)
-                    } label: {
-                        Text(webcamProblem)
-                            .foregroundStyle(.red)
-                    }
-                }
+                FeatureProblemRow(feature: .webcam, status: status)
             }
             ResettableSection("Camera", reset: { store.reset(.webcamCamera) }) {
                 Picker("Camera", selection: $store.settings.webcam.cameraID) {
