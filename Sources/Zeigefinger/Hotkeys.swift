@@ -14,23 +14,15 @@ extension KeyboardShortcuts.Name {
 
 @MainActor
 enum Hotkeys {
-    static let toggles: [(name: KeyboardShortcuts.Name, title: String, setting: WritableKeyPath<AppSettings, Bool>)] = [
-        (.toggleHighlight, "Cursor highlight", \.highlightEnabled),
-        (.toggleRipple, "Click ripple", \.rippleEnabled),
-        (.toggleSpotlight, "Spotlight", \.spotlightEnabled),
-        (.toggleZoom, "Zoom", \.zoomEnabled),
-        (.toggleWebcam, "Webcam bubble", \.webcamEnabled),
-    ]
-
     private static let shortcutDidChange = Notification.Name("KeyboardShortcuts_shortcutByNameDidChange")
 
     static func register(store: SettingsStore, status: SystemStatus) {
         NotificationCenter.default.addObserver(forName: shortcutDidChange, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { status.shortcutRevision += 1 }
         }
-        for toggle in toggles {
-            KeyboardShortcuts.onKeyUp(for: toggle.name) { [store] in
-                MainActor.assumeIsolated { store.settings[keyPath: toggle.setting].toggle() }
+        for feature in Feature.allCases {
+            KeyboardShortcuts.onKeyUp(for: feature.shortcut) { [store] in
+                MainActor.assumeIsolated { store.settings[keyPath: feature.setting].toggle() }
             }
         }
     }
