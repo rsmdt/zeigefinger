@@ -13,7 +13,7 @@ let package = Package(
         .executable(name: "Zeigefinger", targets: ["Zeigefinger"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.10.0")
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0")
     ],
     targets: [
         .target(name: "ZeigefingerCore", swiftSettings: strictSettings),

@@ -32,7 +32,6 @@ enum Feature: CaseIterable {
         }
     }
 
-    @MainActor
     var shortcut: KeyboardShortcuts.Name {
         switch self {
         case .highlight: .toggleHighlight

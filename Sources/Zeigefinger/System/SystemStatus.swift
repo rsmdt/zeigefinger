@@ -8,7 +8,6 @@ final class SystemStatus {
     var cameras: [AVCaptureDevice] = []
     var camera = Permissions.cameraState
     var screenRecording = Permissions.screenRecordingState
-    var shortcutRevision = 0
     private(set) var isLoginItemEnabled = LoginItem.isEnabled
     var problems: [Feature: String] = [:]
 
