@@ -147,10 +147,14 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     }
 
     private func checkHiding() {
-        let hiding = configuration.hiding
-        let shouldHide = hiding.shouldHide(
-            secondsSinceMovement: CACurrentMediaTime() - lastMovementTime,
-            isPointerHidden: hiding.hidesWhenPointerHidden ? SystemPointer.isHidden : nil
+        let secondsSinceMovement = CACurrentMediaTime() - lastMovementTime
+        let shouldHide = configuration.hiding.shouldHide(
+            secondsSinceMovement: secondsSinceMovement,
+            isTyping: HidingSettings.isTyping(
+                secondsSinceKeyPress: KeyboardActivity.secondsSinceKeyPress,
+                secondsSinceMovement: secondsSinceMovement,
+                secondsSinceOwnShortcut: KeyboardActivity.secondsSinceOwnShortcut
+            )
         )
         guard shouldHide else { return }
         stopHidingTimer()

@@ -26,6 +26,7 @@ enum Hotkeys {
         }
         for feature in Feature.allCases {
             KeyboardShortcuts.onKeyUp(for: feature.shortcut) { [store] in
+                KeyboardActivity.ownShortcutUsed()
                 MainActor.assumeIsolated { store.settings[keyPath: feature.setting].toggle() }
             }
         }

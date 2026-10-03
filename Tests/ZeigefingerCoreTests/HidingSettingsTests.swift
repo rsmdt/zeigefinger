@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ZeigefingerCore
 
@@ -5,37 +6,47 @@ import Testing
     let hiding = HidingSettings()
     #expect(hiding.hidesWhenInactive)
     #expect(hiding.delay == 3)
-    #expect(hiding.hidesWhenPointerHidden)
+    #expect(hiding.hidesWhenTyping)
 }
 
 @Test func hidesAfterTheInactivityDelay() {
     let hiding = HidingSettings()
-    #expect(!hiding.shouldHide(secondsSinceMovement: 2.9, isPointerHidden: false))
-    #expect(hiding.shouldHide(secondsSinceMovement: 3, isPointerHidden: false))
+    #expect(!hiding.shouldHide(secondsSinceMovement: 2.9, isTyping: false))
+    #expect(hiding.shouldHide(secondsSinceMovement: 3, isTyping: false))
 }
 
-@Test func hidesInstantlyWhenThePointerIsHidden() {
+@Test func hidesInstantlyWhenTyping() {
     let hiding = HidingSettings()
-    #expect(hiding.shouldHide(secondsSinceMovement: 0.2, isPointerHidden: true))
+    #expect(hiding.shouldHide(secondsSinceMovement: 0.2, isTyping: true))
 }
 
 @Test func instantHidingCanBeTurnedOff() {
     var hiding = HidingSettings()
-    hiding.hidesWhenPointerHidden = false
-    #expect(!hiding.shouldHide(secondsSinceMovement: 0.2, isPointerHidden: true))
-    #expect(hiding.shouldHide(secondsSinceMovement: 5, isPointerHidden: true))
+    hiding.hidesWhenTyping = false
+    #expect(!hiding.shouldHide(secondsSinceMovement: 0.2, isTyping: true))
+    #expect(hiding.shouldHide(secondsSinceMovement: 5, isTyping: true))
 }
 
 @Test func nothingHidesWhenInactiveHidingIsOff() {
     var hiding = HidingSettings()
     hiding.hidesWhenInactive = false
-    #expect(!hiding.shouldHide(secondsSinceMovement: 60, isPointerHidden: true))
+    #expect(!hiding.shouldHide(secondsSinceMovement: 60, isTyping: true))
 }
 
-@Test func unknownPointerStateOnlyUsesTheDelay() {
-    let hiding = HidingSettings()
-    #expect(!hiding.shouldHide(secondsSinceMovement: 1, isPointerHidden: nil))
-    #expect(hiding.shouldHide(secondsSinceMovement: 3, isPointerHidden: nil))
+@Test func keyPressAfterTheLastMovementIsTyping() {
+    #expect(HidingSettings.isTyping(secondsSinceKeyPress: 0.1, secondsSinceMovement: 2, secondsSinceOwnShortcut: 100))
+}
+
+@Test func keyPressBeforeTheLastMovementIsNotTyping() {
+    #expect(!HidingSettings.isTyping(secondsSinceKeyPress: 2, secondsSinceMovement: 0.1, secondsSinceOwnShortcut: 100))
+}
+
+@Test func ownShortcutIsNotTyping() {
+    #expect(!HidingSettings.isTyping(secondsSinceKeyPress: 0.3, secondsSinceMovement: 5, secondsSinceOwnShortcut: 0.2))
+}
+
+@Test func typingAfterOwnShortcutIsTyping() {
+    #expect(HidingSettings.isTyping(secondsSinceKeyPress: 0.1, secondsSinceMovement: 5, secondsSinceOwnShortcut: 0.8))
 }
 
 @Test func delayIsClamped() {
@@ -44,4 +55,12 @@ import Testing
     #expect(hiding.delay == 1)
     hiding.delay = 99
     #expect(hiding.delay == 10)
+}
+
+@Test func savedHidingSettingsSurviveTheRename() {
+    let json = #"{"hiding":{"hidesWhenInactive":false,"delay":6,"hidesWhenPointerHidden":false}}"#
+    let hiding = AppSettings.decoded(from: Data(json.utf8)).hiding
+    #expect(!hiding.hidesWhenInactive)
+    #expect(hiding.delay == 6)
+    #expect(hiding.hidesWhenTyping)
 }

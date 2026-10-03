@@ -146,7 +146,7 @@ struct SettingsView: View {
                     }
                     Toggle(isOn: hidesWhenTyping) {
                         Text("Hide instantly when typing")
-                        Text("The highlight disappears as soon as macOS hides the pointer while you type.")
+                        Text("The highlight disappears as soon as you start typing.")
                     }
                     .toggleStyle(.switch)
                     .controlSize(.mini)
@@ -325,8 +325,8 @@ struct SettingsView: View {
 
     private var hidesWhenTyping: Binding<Bool> {
         Binding(
-            get: { store.settings.hiding.hidesWhenInactive && store.settings.hiding.hidesWhenPointerHidden },
-            set: { store.settings.hiding.hidesWhenPointerHidden = $0 }
+            get: { store.settings.hiding.hidesWhenInactive && store.settings.hiding.hidesWhenTyping },
+            set: { store.settings.hiding.hidesWhenTyping = $0 }
         )
     }
 
