@@ -26,9 +26,3 @@ public struct RGBAColor: Codable, Equatable, Sendable {
         return "#" + channels.map { String(format: "%02X", $0) }.joined()
     }
 }
-
-extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
-        min(max(self, range.lowerBound), range.upperBound)
-    }
-}
