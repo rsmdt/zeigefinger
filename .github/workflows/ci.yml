@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
-      - run: just test
+      - run: just check
       - run: just zip
       - run: just verify
       - uses: actions/upload-artifact@v7

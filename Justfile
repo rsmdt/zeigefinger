@@ -30,6 +30,18 @@ run: app
 test:
     swift test
 
+[doc("Format all Swift sources in place")]
+fmt:
+    swift format format --in-place --recursive --parallel Package.swift Sources Tests
+
+[doc("Lint Swift sources; fails on any finding")]
+lint:
+    swift format lint --strict --recursive --parallel Package.swift Sources Tests
+
+[doc("Lint, then build and test with warnings as errors")]
+check: lint
+    swift test -Xswiftc -warnings-as-errors
+
 [doc("Verify the code signature of Zeigefinger.app")]
 verify:
     codesign --verify --strict --verbose=2 {{app}}
