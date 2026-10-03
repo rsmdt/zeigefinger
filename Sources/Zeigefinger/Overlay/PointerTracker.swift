@@ -21,6 +21,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     private struct TargetSet {
         var targets: [Target] = []
         var displayLinks: [CADisplayLink] = []
+        var screenFrames: [CGRect] = []
     }
 
     private static let movementEvents: NSEvent.EventTypeMask = [
@@ -69,9 +70,11 @@ final class PointerTracker: NSObject, @unchecked Sendable {
             link.isPaused = true
             return link
         }
+        let next = TargetSet(targets: targets, displayLinks: displayLinks, screenFrames: targets.map(\.screenFrame))
         let superseded = lock.withLock {
-            defer { pendingTargets = TargetSet(targets: targets, displayLinks: displayLinks) }
-            return pendingTargets
+            let previous = pendingTargets
+            pendingTargets = next
+            return previous
         }
         superseded?.displayLinks.forEach { $0.invalidate() }
         perform(#selector(applyPendingTargets), on: renderThread, with: nil, waitUntilDone: false)
@@ -145,7 +148,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     }
 
     private func startHidingTimer() {
-        guard options.hiding.hidesWhenInactive, !isFaded, hidingTimer == nil else { return }
+        guard options.showsHighlight, options.hiding.hidesWhenInactive, !isFaded, hidingTimer == nil else { return }
         let timer = Timer(timeInterval: Self.hidingCheckInterval, repeats: true) { [weak self] _ in
             self?.checkHiding()
         }
@@ -196,7 +199,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         if rendersPointer {
             let index = DisplayCoordinates.indexOfScreen(
                 containing: location,
-                frames: targetSet.targets.map(\.screenFrame)
+                frames: targetSet.screenFrames
             )
             if index != activeIndex {
                 activeIndex = index
@@ -205,11 +208,14 @@ final class PointerTracker: NSObject, @unchecked Sendable {
                 }
             }
         }
-        let zoomSettling = CATransaction.withoutActions {
-            if rendersPointer {
-                render(location)
+        var zoomSettling = false
+        if rendersPointer || options.zoomLevel != nil {
+            zoomSettling = CATransaction.withoutActions {
+                if rendersPointer {
+                    render(location)
+                }
+                return renderZoom(location)
             }
-            return renderZoom(location)
         }
         guard activeIndex != nil else {
             sleep()
