@@ -97,3 +97,39 @@ public enum BubbleLayout {
         return clamped
     }
 }
+
+public struct BubbleDisplay: Equatable, Sendable {
+    public let id: UInt32
+    public let frame: CGRect
+    public let visibleFrame: CGRect
+
+    public init(id: UInt32, frame: CGRect, visibleFrame: CGRect) {
+        self.id = id
+        self.frame = frame
+        self.visibleFrame = visibleFrame
+    }
+}
+
+extension BubbleLayout {
+    public static func frame(for placement: BubblePlacement, size: CGSize, displays: [BubbleDisplay]) -> CGRect? {
+        guard let main = displays.first else { return nil }
+        let resolved = placement.resolved(availableDisplayIDs: displays.map(\.id), mainDisplayID: main.id)
+        let display = displays.first { $0.id == resolved.displayID } ?? main
+        return CGRect(origin: origin(for: resolved, size: size, in: display.visibleFrame), size: size)
+    }
+
+    public static func drop(
+        origin: CGPoint,
+        size: CGSize,
+        displays: [BubbleDisplay]
+    ) -> (origin: CGPoint, placement: BubblePlacement)? {
+        let center = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
+        guard let index = DisplayCoordinates.indexOfScreen(containing: center, frames: displays.map(\.frame))
+            ?? displays.indices.first
+        else { return nil }
+        let display = displays[index]
+        let snapped = snappedOrigin(origin, size: size, in: display.visibleFrame)
+        let placement = placement(forOrigin: snapped, size: size, in: display.visibleFrame, displayID: display.id)
+        return (snapped, placement)
+    }
+}

@@ -92,38 +92,24 @@ final class WebcamController {
 
     private func positionPanel() {
         let webcam = store.settings.webcam
-        let screens = NSScreen.screens
-        guard let mainScreen = screens.first else { return }
-        let placement = webcam.placement.resolved(
-            availableDisplayIDs: screens.map(\.displayID),
-            mainDisplayID: mainScreen.displayID
-        )
-        let screen = screens.first { $0.displayID == placement.displayID } ?? mainScreen
         let size = CGSize(width: webcam.size, height: webcam.size)
-        let origin = BubbleLayout.origin(for: placement, size: size, in: screen.visibleFrame)
-        panel.setFrame(CGRect(origin: origin, size: size), display: true)
+        guard let frame = BubbleLayout.frame(for: webcam.placement, size: size, displays: Self.displays) else { return }
+        panel.setFrame(frame, display: true)
         bubbleView.refreshLayout()
+    }
+
+    private static var displays: [BubbleDisplay] {
+        NSScreen.screens.map { BubbleDisplay(id: $0.displayID, frame: $0.frame, visibleFrame: $0.visibleFrame) }
     }
 
     private func dragEnded(at origin: CGPoint) {
         let size = panel.frame.size
-        let center = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
-        let screens = NSScreen.screens
-        guard let index = DisplayCoordinates.indexOfScreen(containing: center, frames: screens.map(\.frame))
-            ?? screens.indices.first
-        else { return }
-        let screen = screens[index]
-        let snapped = BubbleLayout.snappedOrigin(origin, size: size, in: screen.visibleFrame)
+        guard let drop = BubbleLayout.drop(origin: origin, size: size, displays: Self.displays) else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.2
-            panel.animator().setFrame(CGRect(origin: snapped, size: size), display: true)
+            panel.animator().setFrame(CGRect(origin: drop.origin, size: size), display: true)
         }
-        store.settings.webcam.placement = BubbleLayout.placement(
-            forOrigin: snapped,
-            size: size,
-            in: screen.visibleFrame,
-            displayID: screen.displayID
-        )
+        store.settings.webcam.placement = drop.placement
     }
 }
 
