@@ -48,6 +48,7 @@ final class WebcamController {
             Task {
                 let granted = await Permissions.requestCamera()
                 status.refresh()
+                guard store.settings.webcamEnabled else { return }
                 if granted {
                     show(store.settings.webcam)
                 } else {
