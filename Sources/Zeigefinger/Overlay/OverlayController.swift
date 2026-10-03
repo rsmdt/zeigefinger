@@ -7,8 +7,7 @@ final class OverlayController {
     private let status: SystemStatus
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
-    private var panels: [(panel: OverlayPanel, view: OverlayView)] = []
-    private var screens: [NSScreen] = []
+    private var overlays: [(screen: NSScreen, panel: OverlayPanel, view: OverlayView)] = []
     private var screenObserver: NSObjectProtocol?
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
@@ -33,11 +32,11 @@ final class OverlayController {
     private func playRipple(at location: CGPoint, button: MouseButton) {
         let settings = store.settings
         guard settings.rippleEnabled,
-              let index = DisplayCoordinates.indexOfScreen(containing: location, frames: screens.map(\.frame))
+              let index = DisplayCoordinates.indexOfScreen(containing: location, frames: overlays.map(\.screen.frame))
         else { return }
         ClickRipple.play(
-            in: panels[index].view.rippleHostLayer,
-            at: DisplayCoordinates.localPoint(location, in: screens[index].frame),
+            in: overlays[index].view.rippleHostLayer,
+            at: DisplayCoordinates.localPoint(location, in: overlays[index].screen.frame),
             color: settings.ripple.color(for: button),
             settings: settings.ripple
         )
@@ -52,8 +51,8 @@ final class OverlayController {
     }
 
     private func applySettings(_ settings: AppSettings) {
-        let spotlightGeometry = SpotlightGeometry(settings: settings.spotlight, coveringScreens: screens.map(\.frame))
-        for entry in panels {
+        let spotlightGeometry = SpotlightGeometry(settings: settings.spotlight, coveringScreens: overlays.map(\.screen.frame))
+        for entry in overlays {
             entry.view.apply(settings, spotlightGeometry: spotlightGeometry)
         }
         updateZoom(enabled: settings.zoomEnabled)
@@ -84,7 +83,7 @@ final class OverlayController {
         }
         guard restart || !zoomEngine.isRunning else { return }
         status.problems[.zoom] = nil
-        zoomEngine.start(screens: screens, layers: panels.map(\.view.zoomLayer)) { [weak self] error in
+        zoomEngine.start(screens: overlays.map(\.screen), layers: overlays.map(\.view.zoomLayer)) { [weak self] error in
             self?.zoomFailed("\(Feature.zoom.title) stopped: \(error.localizedDescription)")
         }
     }
@@ -96,28 +95,27 @@ final class OverlayController {
 
 
     private func rebuildPanels() {
-        for entry in panels {
+        for entry in overlays {
             entry.panel.close()
         }
-        screens = NSScreen.screens
-        panels = screens.map { screen in
+        overlays = NSScreen.screens.map { screen in
             let panel = OverlayPanel(screen: screen)
             let view = OverlayView(frame: CGRect(origin: .zero, size: screen.frame.size))
             panel.contentView = view
             panel.orderFrontRegardless()
-            return (panel, view)
+            return (screen, panel, view)
         }
         pointerTracker.setTargets(
-            zip(screens, panels).map { screen, entry in
+            overlays.map { entry in
                 PointerTracker.Target(
-                    screenFrame: screen.frame,
+                    screenFrame: entry.screen.frame,
                     highlightLayer: entry.view.highlightLayer,
                     spotlightLayer: entry.view.spotlightLayer,
                     zoomLayer: entry.view.zoomLayer,
                     fadingLayer: entry.view.highlightFadeLayer
                 )
             },
-            screens: screens
+            screens: overlays.map(\.screen)
         )
         applySettings(store.settings)
         updateZoom(enabled: store.settings.zoomEnabled, restart: true)
