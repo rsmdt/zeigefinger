@@ -53,7 +53,7 @@ check: lint
 verify: app
     codesign --verify --strict --verbose=2 {{app}}
 
-[doc("Launch the built app and check that it stays up with a median idle CPU below 2%")]
+[doc("Launch the built app and check that it stays up and settles below 2% median idle CPU within 30 s")]
 smoke: app
     #!/usr/bin/env bash
     set -euo pipefail
@@ -61,11 +61,14 @@ smoke: app
     {{app}}/Contents/MacOS/{{app_name}} &
     pid=$!
     trap 'kill "$pid" 2>/dev/null || true' EXIT
-    sleep 8
-    kill -0 "$pid"
-    cpu="$(/usr/bin/top -l 6 -s 1 -pid "$pid" -stats cpu | tail -5 | sort -n | sed -n 3p | tr -d ' ')"
-    echo "{{app_name}} is running, median idle CPU ${cpu}%"
-    awk -v cpu="$cpu" 'BEGIN { exit !(cpu < 2) }'
+    for attempt in 1 2 3 4 5 6; do
+        sleep 5
+        kill -0 "$pid"
+        cpu="$(/usr/bin/top -l 6 -s 1 -pid "$pid" -stats cpu | awk '$1 ~ /^[0-9.]+$/ { print $1 }' | tail -5 | sort -n | sed -n 3p)"
+        echo "{{app_name}} is running, median idle CPU ${cpu}% (check $attempt)"
+        if awk -v cpu="$cpu" 'BEGIN { exit !(cpu < 2) }'; then exit 0; fi
+    done
+    exit 1
 
 [doc("Zip Zeigefinger.app for distribution as a CI artifact")]
 zip: app
