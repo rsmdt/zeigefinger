@@ -18,6 +18,12 @@ app: build
     cp "$(swift build -c release --show-bin-path)/{{app_name}}" {{app}}/Contents/MacOS/
     cp -R "$(swift build -c release --show-bin-path)"/*.bundle {{app}}/Contents/Resources/
     cp Resources/Info.plist {{app}}/Contents/
+    rm -rf .build/icon
+    mkdir -p .build/icon
+    xcrun actool Resources/AppIcon.icon --compile .build/icon --platform macosx \
+        --minimum-deployment-target 26.0 --app-icon AppIcon \
+        --output-partial-info-plist .build/icon/partial.plist >/dev/null
+    cp .build/icon/Assets.car .build/icon/AppIcon.icns {{app}}/Contents/Resources/
     codesign --force --options runtime --entitlements Resources/{{app_name}}.entitlements \
         --sign "$(security find-certificate -c '{{dev_identity}}' >/dev/null 2>&1 && echo '{{dev_identity}}' || echo -)" {{app}}
 

@@ -150,4 +150,3 @@ To be answered by the product owner before the phase that needs them.
 - `NSWindow.sharingType = .none` may be ignored by ScreenCaptureKit-based capture on macOS 15+,
   so the Settings window could appear in full-screen shares.
 - A global mouse-down monitor may require a permission; if so, click feedback falls back to an event tap.
-- The app has no icon yet; the `.icon` (Icon Composer) format is compiled with Xcode's `actool` (D7, D9).

@@ -30,7 +30,7 @@ for the reasons behind the stack.
 | Glass | `NSGlassEffectView` / SwiftUI `glassEffect` |
 | Shortcuts | [`sindresorhus/KeyboardShortcuts`](https://github.com/sindresorhus/KeyboardShortcuts) |
 | Tests | Swift Testing |
-| Icon | `.icon` via Xcode's `actool` (not created yet) |
+| Icon | `Resources/AppIcon.icon` compiled by `actool` in `just app` (D9) |
 
 ## Project layout
 
@@ -142,7 +142,7 @@ highlight on top, stream only while active.
 - verify: settings persist across relaunch
 
 ### Phase 6 — Release (deferred)
-Developer ID signing, notarization, DMG, Sparkle 2 updates, final `.icon` app icon.
+Developer ID signing, notarization, DMG, Sparkle 2 updates.
 Launch at login (`SMAppService`) is already done, as "Start at Login" in the menu.
 
 - verify: the release signature has a secure timestamp: sign with

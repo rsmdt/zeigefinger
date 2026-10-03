@@ -60,11 +60,14 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Decision:** Require macOS 26 (Tahoe) or newer.
 - **Why:** Liquid Glass APIs (`NSGlassEffectView`, `glassEffect`) and the new icon format.
 
-## D9 — `.icns` placeholder icon
+## D9 — Icon Composer `.icon` app icon, compiled on every build
 
-- **Decision:** Ship a `.icns` placeholder (built with `iconutil`) for now.
-- **Why:** The `.icon` format needs Xcode's `actool`. Later, compile it once with Xcode and commit
-  the compiled output.
+- **Decision:** The app icon is `Resources/AppIcon.icon` (an Icon Composer document: `icon.json` plus
+  SVG layers): a white pointer in front of a yellow highlight ring on deep blue, with Liquid Glass.
+  `just app` compiles it with `actool` into `Assets.car` and `AppIcon.icns`.
+- **Why:** The `.icon` format gives the macOS 26 glass treatment; with Xcode's toolchain (D7) `actool`
+  is available, so only the source document is committed and the build stays reproducible.
+- **Previously:** A `.icns` placeholder, because the Command Line Tools have no `actool`.
 
 ## D10 — Direct download, no sandbox
 
