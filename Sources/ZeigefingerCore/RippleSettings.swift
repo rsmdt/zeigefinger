@@ -1,7 +1,11 @@
 public struct RippleSettings: Codable, Equatable, Sendable {
+    public static let sizeRange: ClosedRange<Double> = 24...200
+
     public var leftColor = RGBAColor(hex: "#0A84FF")!
     public var rightColor = RGBAColor(hex: "#FF453A")!
-    public var size: Double = 64
+    public var size: Double = 64 {
+        didSet { size = size.clamped(to: Self.sizeRange) }
+    }
     public var duration: Double = 0.45
 
     public init() {}

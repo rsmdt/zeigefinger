@@ -98,7 +98,7 @@ final class WebcamController {
             mainDisplayID: mainScreen.displayID
         )
         let screen = screens.first { $0.displayID == placement.displayID } ?? mainScreen
-        let size = CGSize(width: webcam.size.points, height: webcam.size.points)
+        let size = CGSize(width: webcam.size, height: webcam.size)
         let origin = BubbleLayout.origin(for: placement, size: size, in: screen.visibleFrame)
         panel.setFrame(CGRect(origin: origin, size: size), display: true)
         bubbleView.refreshLayout()
