@@ -38,7 +38,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 ### F1 — Cursor highlight
 
-- Shapes: circle (filled), ring, squircle
+- Shapes: circle or rounded square, each filled or outlined
 - Configurable color, size and opacity
 - Follows the cursor without visible lag at the display's refresh rate (incl. 120 Hz ProMotion)
 - Works on all connected displays, on every Space, and above full-screen apps
@@ -66,7 +66,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 ### F5 — Webcam bubble
 
-- Shapes: circle, rounded rectangle; sizes S / M / L
+- Shapes: circle, rounded rectangle; size adjustable with a slider
 - Freely draggable; snaps to screen corners and edges
 - Mirror toggle
 - Camera picker, including Continuity Camera
