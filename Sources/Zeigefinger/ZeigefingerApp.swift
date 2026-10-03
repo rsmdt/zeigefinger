@@ -10,7 +10,7 @@ struct ZeigefingerApp: App {
             MenuContent(store: appDelegate.store, status: appDelegate.status)
         }
         Settings {
-            SettingsView(store: appDelegate.store, status: appDelegate.status)
+            SettingsView(store: appDelegate.store, status: appDelegate.status, navigation: appDelegate.settingsNavigation)
         }
     }
 }
@@ -19,12 +19,13 @@ struct ZeigefingerApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = SettingsStore()
     let status = SystemStatus()
+    let settingsNavigation = SettingsNavigation()
     private var overlayController: OverlayController?
     private var webcamController: WebcamController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        overlayController = OverlayController(store: store)
-        webcamController = WebcamController(store: store)
+        overlayController = OverlayController(store: store, status: status)
+        webcamController = WebcamController(store: store, status: status)
         Hotkeys.register(store: store, status: status)
     }
 }
@@ -35,22 +36,24 @@ struct MenuContent: View {
 
     var body: some View {
         let _ = status.shortcutRevision
-        Toggle("Cursor Highlight", isOn: $store.settings.highlightEnabled)
-            .globalShortcut(.toggleHighlight)
-        Toggle("Click Ripple", isOn: $store.settings.rippleEnabled)
-            .globalShortcut(.toggleRipple)
-        Toggle("Spotlight", isOn: $store.settings.spotlightEnabled)
-            .globalShortcut(.toggleSpotlight)
-        Toggle("Zoom", isOn: $store.settings.zoomEnabled)
-            .globalShortcut(.toggleZoom)
-        Toggle("Webcam Bubble", isOn: $store.settings.webcamEnabled)
-            .globalShortcut(.toggleWebcam)
+        ForEach(Feature.allCases, id: \.self) { feature in
+            Toggle(feature.title, isOn: store.binding(feature.setting))
+                .globalShortcut(feature.shortcut)
+            if feature == .zoom, let zoomProblem = status.zoomProblem {
+                Text(zoomProblem)
+                PermissionActionButton(state: status.screenRecording, settingsURL: Permissions.screenRecordingSettingsURL)
+            }
+            if feature == .webcam, let webcamProblem = status.webcamProblem {
+                Text(webcamProblem)
+                PermissionActionButton(state: status.camera, settingsURL: Permissions.cameraSettingsURL)
+            }
+        }
         Divider()
+        Toggle("Start at Login", isOn: Binding(get: { status.startsAtLogin }, set: { status.setStartsAtLogin($0) }))
         SettingsLink {
             Text("Settings…")
         }
         .keyboardShortcut(",")
-        Divider()
         Button("Quit \(AppInfo.name)") {
             NSApplication.shared.terminate(nil)
         }
