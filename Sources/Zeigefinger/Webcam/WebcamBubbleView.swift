@@ -57,6 +57,7 @@ private final class VideoPreviewView: NSView {
         }
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
@@ -75,6 +76,7 @@ private final class InsetContentView: NSView {
         super.init(frame: .zero)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
@@ -104,6 +106,7 @@ final class WebcamBubbleView: NSView {
         addSubview(glass)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
     }

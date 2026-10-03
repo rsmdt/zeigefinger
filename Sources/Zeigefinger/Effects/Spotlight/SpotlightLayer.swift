@@ -13,6 +13,7 @@ final class SpotlightLayer: CAGradientLayer {
         super.init(layer: layer)
     }
 
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
