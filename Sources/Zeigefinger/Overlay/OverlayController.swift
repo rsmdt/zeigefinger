@@ -75,8 +75,8 @@ final class OverlayController {
             let state = status.requestScreenRecording()
             zoomFailed(
                 state == .relaunchNeeded
-                    ? "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings, then relaunch."
-                    : "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings."
+                    ? "\(Feature.zoom.title) needs Screen Recording. Allow \(AppInfo.name) in System Settings, then relaunch."
+                    : "\(Feature.zoom.title) needs Screen Recording. Allow \(AppInfo.name) in System Settings."
             )
             return
         }
