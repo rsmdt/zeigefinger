@@ -4,6 +4,7 @@ import ZeigefingerCore
 @MainActor
 final class WebcamController {
     private let store: SettingsStore
+    private let status: SystemStatus
     private let camera = CameraSession()
     private let panel = WebcamBubblePanel()
     private let bubbleView: WebcamBubbleView
@@ -11,8 +12,9 @@ final class WebcamController {
     private var isShowing = false
     private var screenObserver: NSObjectProtocol?
 
-    init(store: SettingsStore) {
+    init(store: SettingsStore, status: SystemStatus) {
         self.store = store
+        self.status = status
         bubbleView = WebcamBubbleView(session: camera.session)
         panel.contentView = bubbleView
         bubbleView.onDragEnded = { [weak self] origin in self?.dragEnded(at: origin) }
@@ -45,18 +47,26 @@ final class WebcamController {
         case .notDetermined:
             Task {
                 let granted = await Permissions.requestCamera()
+                status.refresh()
                 if granted {
                     show(store.settings.webcam)
                 } else {
-                    store.settings.webcamEnabled = false
+                    cameraDenied()
                 }
             }
         default:
-            store.settings.webcamEnabled = false
+            cameraDenied()
         }
     }
 
+    private func cameraDenied() {
+        status.refresh()
+        status.webcamProblem = "\(Feature.webcam.title) needs Camera access. Allow Zeigefinger in System Settings."
+        store.settings.webcamEnabled = false
+    }
+
     private func show(_ webcam: WebcamSettings) {
+        status.webcamProblem = nil
         if appliedWebcam?.cameraID != webcam.cameraID || !isShowing {
             camera.start(cameraID: webcam.cameraID)
         }
