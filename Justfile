@@ -46,6 +46,20 @@ check: lint
 verify:
     codesign --verify --strict --verbose=2 {{app}}
 
+[doc("Launch the built app briefly and check that it stays up and idle")]
+smoke: app
+    #!/usr/bin/env bash
+    set -euo pipefail
+    plutil -lint Resources/Info.plist Resources/{{app_name}}.entitlements
+    {{app}}/Contents/MacOS/{{app_name}} &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true' EXIT
+    sleep 5
+    kill -0 "$pid"
+    cpu="$(/usr/bin/top -l 3 -s 1 -pid "$pid" -stats cpu | tail -1 | tr -d ' ')"
+    echo "{{app_name}} is running, idle CPU ${cpu}%"
+    awk -v cpu="$cpu" 'BEGIN { exit !(cpu < 2) }'
+
 [doc("Zip Zeigefinger.app for distribution as a CI artifact")]
 zip: app
     ditto -c -k --keepParent {{app}} .build/{{app_name}}.zip
