@@ -211,6 +211,10 @@ final class PointerTracker: NSObject, @unchecked Sendable {
             }
             return renderZoom(location)
         }
+        guard activeIndex != nil else {
+            sleep()
+            return
+        }
         if moved || zoomSettling {
             stillFrames = 0
         } else {
