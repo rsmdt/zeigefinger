@@ -118,9 +118,13 @@ final class PointerTracker: NSObject, @unchecked Sendable {
 
     @objc private func applyPendingOptions() {
         guard let next = lock.withLock({ pendingOptions.take() }) else { return }
+        let highlightTurnedOn = next.showsHighlight && !options.showsHighlight
         options = next
         stopHidingTimer()
-        if isFaded && !next.hiding.hidesWhenInactive {
+        if highlightTurnedOn {
+            lastMovementTime = CACurrentMediaTime()
+        }
+        if isFaded && (highlightTurnedOn || !next.hiding.hidesWhenInactive) {
             setFaded(false)
         }
         renderNow()
