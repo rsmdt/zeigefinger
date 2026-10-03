@@ -101,3 +101,17 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   Command Line Tools, not mise.
 - **Rejected:** Makefile (harder syntax), shell scripts in `scripts/` (no single overview),
   SwiftPM command plugins (sandboxed, awkward for code signing).
+
+## D16 — `KeyboardShortcuts` pinned to 1.10.0
+
+- **Decision:** Use `exact: "1.10.0"`.
+- **Why:** Every 2.x release has an unguarded `#Preview` in `Recorder.swift`. It needs Xcode's
+  `PreviewsMacros` plugin, which the Command Line Tools don't ship (D7). 1.10.0 has no `#Preview`.
+- **Revisit:** when a release guards `#Preview` or the project adopts Xcode.
+
+## D17 — No SwiftUI property-wrapper macros; explicit Swift Testing plugin path
+
+- **Decision:** Don't use `@State` and the other macros from `SwiftUIMacros`; keep view state in `@Observable`
+  models. The test target passes `-plugin-path` to the Command Line Tools' `plugins/testing` directory.
+- **Why:** The Command Line Tools (27.0) don't ship the `SwiftUIMacros` plugin, and the Swift Build
+  backend doesn't find `TestingMacros` without the explicit path.
