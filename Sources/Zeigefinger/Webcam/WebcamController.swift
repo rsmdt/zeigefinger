@@ -60,6 +60,11 @@ final class WebcamController {
         }
     }
 
+    private func cameraFailed(_ error: any Error) {
+        status.problems[.webcam] = "\(Feature.webcam.title) can't use the camera: \(error.localizedDescription)"
+        store.settings.webcamEnabled = false
+    }
+
     private func cameraDenied() {
         status.problems[.webcam] = "\(Feature.webcam.title) needs Camera access. Allow Zeigefinger in System Settings."
         store.settings.webcamEnabled = false
@@ -70,7 +75,9 @@ final class WebcamController {
             status.problems[.webcam] = nil
         }
         if appliedWebcam?.cameraID != webcam.cameraID || !isShowing {
-            camera.start(cameraID: webcam.cameraID)
+            camera.start(cameraID: webcam.cameraID) { [weak self] error in
+                Task { @MainActor in self?.cameraFailed(error) }
+            }
         }
         if appliedWebcam != webcam || !isShowing {
             appliedWebcam = webcam

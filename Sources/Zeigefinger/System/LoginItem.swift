@@ -15,6 +15,7 @@ enum LoginItem {
             }
         } catch {
             SMAppService.openSystemSettingsLoginItems()
+            return
         }
         if SMAppService.mainApp.status == .requiresApproval {
             SMAppService.openSystemSettingsLoginItems()
