@@ -1,76 +1,59 @@
 # Zeigefinger
 
-A native macOS menu-bar app that makes any screen share look like a professional presentation:
-cursor highlight, click feedback, spotlight, zoom and an on-screen webcam bubble. Fully local and offline.
+*German for "index finger".*
 
-- Product requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
-- Implementation plan and status: [docs/PLAN.md](docs/PLAN.md)
-- Decisions and their reasons: [docs/DECISIONS.md](docs/DECISIONS.md)
+A native macOS menu-bar app that makes screen shares and recordings easier to follow: it highlights
+your cursor, shows your clicks, spotlights or zooms what you point at, and puts your webcam on screen.
+It works with every sharing or recording app, with no plugins and no setup.
 
-> **Status:** baseline setup only (docs, `mise.toml`, `Justfile`, CI). The recipes and CI work once
-> Phase 0 adds `Package.swift` and `Resources/`.
+## Features
 
-## Prerequisites
+- **Cursor Highlight**: a circle or rounded square around the pointer, filled or outlined, in any color
+  and size. Fades out when the pointer rests or while you type.
+- **Click Ripple**: an animated ring on every click, with separate colors for left and right.
+- **Spotlight**: dims the screen except a soft circle around the pointer.
+- **Zoom Screen**: magnifies the area around the pointer, 1.5× to 4×, following it smoothly.
+- **Webcam Bubble**: your camera in a draggable circle or rounded rectangle that snaps to the screen
+  corners. Mirroring, camera picker (incl. Continuity Camera) and a Liquid Glass rim.
+- **Global shortcuts**: ⌃⌥C, ⌃⌥R, ⌃⌥S, ⌃⌥Z and ⌃⌥W toggle each feature from any app; all rebindable.
 
-- macOS 26 or newer
-- Command Line Tools with Swift 6 and the macOS 26+ SDK (`xcode-select --install`)
-- [mise](https://mise.jdx.dev) — installs the project tools from `mise.toml` (currently `just`)
-- Xcode is **not** required
+## How it works
 
-Install the project tools:
+Zeigefinger draws its effects in transparent, click-through windows on top of everything, on every
+display and Space. Any **full-screen** share or recording made through macOS, such as Zoom, Teams, Meet,
+QuickTime or OBS, captures them automatically. Sharing a single window or app doesn't include them.
 
-```sh
-mise trust && mise install
-```
-
-Check the toolchain:
-
-```sh
-sw_vers -productVersion          # 26.0 or newer
-swift --version                  # Swift 6.x
-xcrun --show-sdk-version         # 26.0 or newer
-```
-
-## Build, run, test
-
-```sh
-just                             # list all recipes
-just build                       # swift build -c release
-just dev-cert                    # once: self-signed signing identity so permissions survive rebuilds
-just app                         # build → .build/Zeigefinger.app → sign
-just run                         # app + launch
-just test                        # unit tests (ZeigefingerCore)
-just verify                      # check the code signature of the app
-just zip                         # app → .build/Zeigefinger.zip
-just reset                       # clear granted permissions for com.r16t.zeigefinger
-```
-
-## CI
-
-`.github/workflows/ci.yml` runs on GitHub's `macos-26` runner for every push to `main` and every
-pull request: `just test`, `just zip`, `just verify`, and uploads `Zeigefinger.zip` as an artifact.
-Overlay, camera, zoom and permission behavior can't be tested there and are checked manually.
+Everything runs locally. Zeigefinger makes no network connections.
 
 ## Permissions
 
+Permissions are only requested when you first turn on the feature that needs them.
+
 | Feature | Permission |
 |---|---|
-| Cursor highlight, spotlight, click feedback | none |
-| Webcam bubble | Camera |
-| Zoom | Screen Recording |
+| Cursor Highlight, Click Ripple, Spotlight | none |
+| Webcam Bubble | Camera |
+| Zoom Screen | Screen Recording |
 
-To verify overlays with `screencapture` from a terminal, grant the terminal app Screen Recording
-permission in System Settings → Privacy & Security.
+## Requirements
 
-## Development notes
+- macOS 26 (Tahoe) or newer
+- To build: the Command Line Tools (`xcode-select --install`) and [mise](https://mise.jdx.dev).
+  Xcode is not needed.
 
-- **Signing:** run `just dev-cert` once. Builds are then signed with a stable self-signed identity,
-  so Camera and Screen Recording grants survive rebuilds. Without it, builds are signed ad-hoc and
-  macOS asks again after every build. Clear grants with `just reset` to retest the prompts.
-- **Coordinates:** AppKit (`NSEvent.mouseLocation`, `NSScreen.frame`) measures from the bottom-left of
-  the primary display; Core Graphics and ScreenCaptureKit measure from the top-left. Convert in
-  `ZeigefingerCore` and unit-test it, especially with multiple displays.
-- **Window sharing:** overlays only appear when the whole screen is shared or recorded, not a single window.
-- **Without Xcode:** no SwiftUI previews and no Instruments. Use `top -pid`, `sample` and
-  `powermetrics` for performance checks.
-- **App icon:** `Resources/AppIcon.icns` is a placeholder built with `iconutil`.
+## Build and run
+
+```sh
+mise trust && mise install   # installs just
+just dev-cert                # once: a local signing identity, so permissions survive rebuilds
+just run                     # build, sign and launch Zeigefinger.app
+just test                    # unit tests
+```
+
+Run `just` to list all recipes.
+
+## Documentation
+
+- [Requirements](docs/REQUIREMENTS.md): features, success criteria, answered questions
+- [Plan](docs/PLAN.md): architecture, phases and status
+- [Decisions](docs/DECISIONS.md): the decisions behind the stack, and why

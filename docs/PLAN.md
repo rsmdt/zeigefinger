@@ -140,4 +140,17 @@ highlight on top, stream only while active.
 Developer ID signing, notarization, DMG, Sparkle 2 updates, final `.icon` app icon.
 Launch at login (`SMAppService`) is already done, as "Start at Login" in the menu.
 
-Development notes (signing, permissions, coordinates, tooling) are in [README.md](../README.md).
+## Development notes
+
+- **Signing:** run `just dev-cert` once. Builds are then signed with a stable self-signed identity,
+  so Camera and Screen Recording grants survive rebuilds (D11). Without it, builds are signed ad-hoc
+  and macOS asks again after every build. Clear grants with `just reset` to retest the prompts.
+- **Coordinates:** AppKit (`NSEvent.mouseLocation`, `NSScreen.frame`) measures from the bottom-left of
+  the primary display; Core Graphics and ScreenCaptureKit measure from the top-left. Convert in
+  `ZeigefingerCore` and unit-test it, especially with multiple displays.
+- **Capture checks:** to verify overlays with `screencapture` from a terminal, grant the terminal app
+  Screen Recording permission.
+- **Without Xcode:** no SwiftUI previews, no SwiftUI property-wrapper macros (D17) and no Instruments.
+  Use `top -pid`, `sample` and `powermetrics` for performance checks.
+- **CI:** `.github/workflows/ci.yml` runs `just test`, `just zip` and `just verify` on GitHub's
+  `macos-26` runner. Overlay, camera, zoom and permission behavior is checked manually.

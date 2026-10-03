@@ -5,9 +5,9 @@ on top of the screen, so any full-screen share or recording includes them. Local
 
 ## Read first
 
-- [README.md](README.md) — prerequisites, build / run / test commands, development notes
+- [README.md](README.md) — overview, requirements, build / run / test commands
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — features, success criteria, open questions
-- [docs/PLAN.md](docs/PLAN.md) — architecture, phases with verify checks, current status
+- [docs/PLAN.md](docs/PLAN.md) — architecture, phases with verify checks, current status, development notes
 - [docs/DECISIONS.md](docs/DECISIONS.md) — settled decisions; don't reopen without a new reason
 
 ## Project rules
