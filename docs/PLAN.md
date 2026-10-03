@@ -39,12 +39,17 @@ Package.swift                      macOS 26+, Swift 6 strict concurrency
 Sources/ZeigefingerCore/           pure logic, unit-tested
   settings model · coordinate conversion · spotlight geometry ·
   zoom rect clamping/smoothing · webcam bubble snapping
-Sources/Zeigefinger/               SwiftUI + AppKit
-  App · SettingsStore · OverlayController · OverlayPanel · PointerTracker ·
-  Effects (CursorHighlight, ClickRipple, Spotlight) · ZoomEngine ·
-  WebcamBubble · Hotkeys · Permissions
-Tests/ZeigefingerCoreTests/
-Resources/  Info.plist · Zeigefinger.entitlements · AppIcon.icns
+Sources/Zeigefinger/               SwiftUI + AppKit, one folder per area
+  App/        app entry, AppDelegate, menu, Feature (names, settings, shortcuts)
+  Settings/   settings store, window, sidebar sections, reusable controls
+  System/     permissions, system status, login item, keyboard activity
+  Shortcuts/  global shortcut registration, SwiftUI bridge
+  Overlay/    overlay panels, view, pointer tracker (render thread)
+  Effects/    Highlight/ · Ripple/ · Spotlight/ · Zoom/
+  Webcam/     controller, bubble panel and view, camera session
+  Support/    small AppKit extensions and bridges
+Tests/ZeigefingerCoreTests/        one test file per Core file
+Resources/  Info.plist · Zeigefinger.entitlements
 mise.toml               project tools (just)
 Justfile
   build                 swift build -c release

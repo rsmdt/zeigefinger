@@ -1,6 +1,5 @@
-import AppKit
+import Foundation
 import KeyboardShortcuts
-import SwiftUI
 import ZeigefingerCore
 
 @MainActor
@@ -30,28 +29,5 @@ enum Hotkeys {
                 MainActor.assumeIsolated { store.settings[keyPath: feature.setting].toggle() }
             }
         }
-    }
-}
-
-extension View {
-    @MainActor
-    func globalShortcut(_ name: KeyboardShortcuts.Name) -> some View {
-        keyboardShortcut(KeyboardShortcuts.getShortcut(for: name).flatMap(\.swiftUIShortcut))
-    }
-}
-
-extension KeyboardShortcuts.Shortcut {
-    var swiftUIShortcut: SwiftUI.KeyboardShortcut? {
-        guard let keyCharacter = description.last, description.count - 1 == modifierSymbolCount else { return nil }
-        var eventModifiers: EventModifiers = []
-        if modifiers.contains(.control) { eventModifiers.insert(.control) }
-        if modifiers.contains(.option) { eventModifiers.insert(.option) }
-        if modifiers.contains(.shift) { eventModifiers.insert(.shift) }
-        if modifiers.contains(.command) { eventModifiers.insert(.command) }
-        return SwiftUI.KeyboardShortcut(KeyEquivalent(Character(keyCharacter.lowercased())), modifiers: eventModifiers)
-    }
-
-    private var modifierSymbolCount: Int {
-        [NSEvent.ModifierFlags.control, .option, .shift, .command].filter { modifiers.contains($0) }.count
     }
 }
