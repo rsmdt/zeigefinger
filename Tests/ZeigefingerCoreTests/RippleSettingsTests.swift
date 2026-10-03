@@ -5,7 +5,7 @@ import Testing
     let ripple = RippleSettings()
     #expect(ripple.color(for: .left).hex == "#0A84FF")
     #expect(ripple.color(for: .right).hex == "#FF453A")
-    #expect(AppSettings().rippleEnabled)
+    #expect(!AppSettings().rippleEnabled)
 }
 
 @Test func rippleSizeIsClamped() {

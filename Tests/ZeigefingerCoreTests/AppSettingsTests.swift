@@ -4,8 +4,8 @@ import Testing
 
 @Test func defaultsMatchAgreedValues() {
     let settings = AppSettings()
-    #expect(settings.highlightEnabled)
-    #expect(settings.rippleEnabled)
+    #expect(!settings.highlightEnabled)
+    #expect(!settings.rippleEnabled)
     #expect(!settings.spotlightEnabled)
     #expect(!settings.zoomEnabled)
     #expect(!settings.webcamEnabled)

@@ -1,9 +1,9 @@
 import Foundation
 
 public struct AppSettings: Codable, Equatable, Sendable {
-    public var highlightEnabled = true
+    public var highlightEnabled = false
     public var highlight = HighlightSettings()
-    public var rippleEnabled = true
+    public var rippleEnabled = false
     public var ripple = RippleSettings()
     public var spotlightEnabled = false
     public var spotlight = SpotlightSettings()

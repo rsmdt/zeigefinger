@@ -3,13 +3,13 @@ import Foundation
 
 func customizedSettings() -> AppSettings {
     var settings = AppSettings()
-    settings.highlightEnabled = false
+    settings.highlightEnabled = true
     settings.highlight.shape = .square
     settings.highlight.isFilled = true
     settings.highlight.color = RGBAColor(red: 0.2, green: 0.4, blue: 0.6)
     settings.highlight.size = 120
     settings.highlight.opacity = 0.35
-    settings.rippleEnabled = false
+    settings.rippleEnabled = true
     settings.ripple.leftColor = RGBAColor(red: 0, green: 1, blue: 0)
     settings.ripple.rightColor = RGBAColor(red: 1, green: 0, blue: 1)
     settings.ripple.size = 150
