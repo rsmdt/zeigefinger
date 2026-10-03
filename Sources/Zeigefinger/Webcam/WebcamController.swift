@@ -11,7 +11,6 @@ final class WebcamController {
     private var appliedWebcam: WebcamSettings?
     private var isShowing = false
     private var settingsObservation: Task<Void, Never>?
-    private var screenObserver: (any NSObjectProtocol)?
 
     init(store: SettingsStore, status: SystemStatus) {
         self.store = store
@@ -19,14 +18,11 @@ final class WebcamController {
         bubbleView = WebcamBubbleView(session: camera.session)
         panel.contentView = bubbleView
         bubbleView.onDragEnded = { [weak self] origin in self?.dragEnded(at: origin) }
-        screenObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.positionPanel() }
-        }
         observeSettings()
+    }
+
+    func screensChanged() {
+        positionPanel()
     }
 
     private func observeSettings() {

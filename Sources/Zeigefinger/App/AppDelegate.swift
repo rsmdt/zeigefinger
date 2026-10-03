@@ -13,4 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         webcamController = WebcamController(store: store, status: status)
         Hotkeys.register(store: store, status: status)
     }
+
+    func applicationDidChangeScreenParameters(_ notification: Notification) {
+        overlayController?.screensChanged()
+        webcamController?.screensChanged()
+    }
 }

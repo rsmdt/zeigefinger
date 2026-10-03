@@ -8,7 +8,6 @@ final class OverlayController {
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
     private var overlays: [(screen: NSScreen, panel: OverlayPanel, view: OverlayView)] = []
-    private var screenObserver: (any NSObjectProtocol)?
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
     private var settingsObservation: Task<Void, Never>?
@@ -17,17 +16,14 @@ final class OverlayController {
         self.store = store
         self.status = status
         rebuildPanels()
-        screenObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.rebuildPanels() }
-        }
         observeSettings()
         clickMonitor = ClickMonitor { [weak self] location, button in
             self?.playRipple(at: location, button: button)
         }
+    }
+
+    func screensChanged() {
+        rebuildPanels()
     }
 
     private func playRipple(at location: CGPoint, button: MouseButton) {

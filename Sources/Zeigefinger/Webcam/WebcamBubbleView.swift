@@ -26,6 +26,12 @@ private final class VideoPreviewView: NSView {
         }
     }
 
+    isolated deinit {
+        if let sessionObserver {
+            NotificationCenter.default.removeObserver(sessionObserver)
+        }
+    }
+
     var isMirrored = false {
         didSet {
             CATransaction.withoutActions {
