@@ -4,7 +4,6 @@ import Testing
 @Test func plainLensIsFlatAndUnadorned() {
     let optics = LensEffect.plain.optics
     #expect(optics.bulge == 0)
-    #expect(optics.chromaticFringe == 0)
     #expect(optics.rim == .glass)
     #expect(!optics.castsShadow)
 }
@@ -22,14 +21,12 @@ import Testing
     #expect(LensEffect.magnifyingGlass.optics.bulge > 0)
 }
 
-@Test func loupeHasColorFringingAndTheThickestRim() {
+@Test func loupeIsFlatWithTheThickestRim() {
     let loupe = LensEffect.loupe.optics
-    #expect(loupe.chromaticFringe > 0)
     #expect(loupe.bulge == 0)
     #expect(loupe.rim == .barrel)
     for effect in LensEffect.allCases where effect != .loupe {
         #expect(loupe.rimWidth > effect.optics.rimWidth)
-        #expect(effect.optics.chromaticFringe == 0)
     }
 }
 
@@ -37,6 +34,5 @@ import Testing
     for effect in LensEffect.allCases {
         let optics = effect.optics
         #expect((0...1).contains(optics.bulge))
-        #expect((0...0.05).contains(optics.chromaticFringe))
     }
 }

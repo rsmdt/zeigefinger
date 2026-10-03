@@ -10,14 +10,12 @@ final class LensView: NSView {
     private let glass = NSGlassEffectView()
     private let opticsView = NSView()
     private let baseLayer = CALayer()
-    private let redLayer = CALayer()
-    private let blueLayer = CALayer()
     private let rimLayer = CAGradientLayer()
     private let rimMask = CAShapeLayer()
     private var optics = LensEffect.plain.optics
     private var cornerRadius: CGFloat = 0
 
-    var contentLayers: [CALayer] { [baseLayer, redLayer, blueLayer] }
+    var contentLayers: [CALayer] { [baseLayer] }
 
     init() {
         let side = CGFloat(ZoomSettings().lensSize)
@@ -88,25 +86,9 @@ final class LensView: NSView {
     }
 
     private func layoutContent(in content: CGRect) {
-        let fringe = CGFloat(optics.chromaticFringe)
-        let hasFringe = fringe > 0
-        for layer in contentLayers {
-            layer.transform = CATransform3DIdentity
-            layer.frame = content
-        }
-        var baseFilters = bulgeFilters(in: content)
-        if hasFringe {
-            baseFilters.insert(Self.channelFilter(red: 0, green: 1, blue: 0), at: 0)
-            redLayer.filters = [Self.channelFilter(red: 1, green: 0, blue: 0)]
-            blueLayer.filters = [Self.channelFilter(red: 0, green: 0, blue: 1)]
-            redLayer.compositingFilter = CIFilter(name: "CIAdditionCompositing")
-            blueLayer.compositingFilter = CIFilter(name: "CIAdditionCompositing")
-            redLayer.transform = CATransform3DMakeScale(1 + fringe, 1 + fringe, 1)
-            blueLayer.transform = CATransform3DMakeScale(1 - fringe, 1 - fringe, 1)
-        }
-        baseLayer.filters = baseFilters.isEmpty ? nil : baseFilters
-        redLayer.isHidden = !hasFringe
-        blueLayer.isHidden = !hasFringe
+        baseLayer.frame = content
+        let filters = bulgeFilters(in: content)
+        baseLayer.filters = filters.isEmpty ? nil : filters
     }
 
     private func bulgeFilters(in content: CGRect) -> [CIFilter] {
@@ -134,15 +116,6 @@ final class LensView: NSView {
         layer?.shadowOffset = Self.shadowOffset
         let radius = min(cornerRadius, min(bounds.width, bounds.height) / 2)
         layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
-    }
-
-    private static func channelFilter(red: CGFloat, green: CGFloat, blue: CGFloat) -> CIFilter {
-        let filter = CIFilter(name: "CIColorMatrix")
-        filter?.setValue(CIVector(x: red, y: 0, z: 0, w: 0), forKey: "inputRVector")
-        filter?.setValue(CIVector(x: 0, y: green, z: 0, w: 0), forKey: "inputGVector")
-        filter?.setValue(CIVector(x: 0, y: 0, z: blue, w: 0), forKey: "inputBVector")
-        filter?.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
-        return filter ?? CIFilter()
     }
 
     private static func rimColors(for rim: LensRim) -> [CGColor] {

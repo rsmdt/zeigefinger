@@ -14,7 +14,6 @@ public enum LensRim: Sendable {
 
 public struct LensOptics: Equatable, Sendable {
     public let bulge: Double
-    public let chromaticFringe: Double
     public let rim: LensRim
     public let rimWidth: Double
     public let castsShadow: Bool
@@ -25,18 +24,18 @@ extension LensEffect {
         switch self {
         case .plain:
             LensOptics(
-                bulge: 0, chromaticFringe: 0, rim: .glass, rimWidth: 6, castsShadow: false)
+                bulge: 0, rim: .glass, rimWidth: 6, castsShadow: false)
         case .magnifyingGlass:
             LensOptics(
-                bulge: 0.35, chromaticFringe: 0, rim: .metal, rimWidth: 12,
+                bulge: 0.35, rim: .metal, rimWidth: 12,
                 castsShadow: true)
         case .fisheye:
             LensOptics(
-                bulge: 0.9, chromaticFringe: 0, rim: .dark, rimWidth: 10,
+                bulge: 0.9, rim: .dark, rimWidth: 10,
                 castsShadow: true)
         case .loupe:
             LensOptics(
-                bulge: 0, chromaticFringe: 0.012, rim: .barrel, rimWidth: 18,
+                bulge: 0, rim: .barrel, rimWidth: 18,
                 castsShadow: true)
         }
     }
