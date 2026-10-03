@@ -15,3 +15,40 @@ import Testing
     #expect(decodeSettings(#"{"zoom":{"level":40}}"#).zoom.level == 4)
     #expect(decodeSettings(#"{"zoom":{"level":0.5}}"#).zoom.level == 1.5)
 }
+
+@Test func lensIsTheDefaultZoomMode() {
+    let zoom = ZoomSettings()
+    #expect(zoom.mode == .lens)
+    #expect(zoom.lensShape == .circle)
+    #expect(zoom.lensSize == 240)
+}
+
+@Test func lensSizeIsClamped() {
+    var zoom = ZoomSettings()
+    zoom.lensSize = 50
+    #expect(zoom.lensSize == ZoomSettings.lensSizeRange.lowerBound)
+    zoom.lensSize = 900
+    #expect(zoom.lensSize == ZoomSettings.lensSizeRange.upperBound)
+}
+
+@Test func lensCornerRadiusFollowsShape() {
+    var zoom = ZoomSettings()
+    zoom.lensSize = 200
+    #expect(zoom.lensCornerRadius == 100)
+    zoom.lensShape = .roundedSquare
+    #expect(zoom.lensCornerRadius == 44)
+}
+
+@Test func savedZoomWithoutLensFieldsKeepsLevel() {
+    let zoom = decodeSettings(#"{"zoom":{"level":3}}"#).zoom
+    #expect(zoom.level == 3)
+    #expect(zoom.mode == .lens)
+    #expect(zoom.lensSize == 240)
+}
+
+@Test func lensSettingsRoundTripAndClampOnDecode() {
+    let zoom = decodeSettings(#"{"zoom":{"mode":"fullScreen","lensShape":"roundedSquare","lensSize":999}}"#).zoom
+    #expect(zoom.mode == .fullScreen)
+    #expect(zoom.lensShape == .roundedSquare)
+    #expect(zoom.lensSize == ZoomSettings.lensSizeRange.upperBound)
+}
