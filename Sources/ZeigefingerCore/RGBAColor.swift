@@ -1,3 +1,5 @@
+import Foundation
+
 public struct RGBAColor: Codable, Equatable, Sendable {
     public var red: Double
     public var green: Double

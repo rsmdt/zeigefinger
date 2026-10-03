@@ -10,7 +10,7 @@ final class WebcamController {
     private let bubbleView: WebcamBubbleView
     private var appliedWebcam: WebcamSettings?
     private var isShowing = false
-    private var screenObserver: NSObjectProtocol?
+    private var screenObserver: (any NSObjectProtocol)?
 
     init(store: SettingsStore, status: SystemStatus) {
         self.store = store

@@ -8,7 +8,7 @@ final class OverlayController {
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
     private var overlays: [(screen: NSScreen, panel: OverlayPanel, view: OverlayView)] = []
-    private var screenObserver: NSObjectProtocol?
+    private var screenObserver: (any NSObjectProtocol)?
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
 

@@ -5,7 +5,7 @@ import ZeigefingerCore
 private final class VideoPreviewView: NSView {
     private let mirrorLayer = CALayer()
     private let previewLayer: AVCaptureVideoPreviewLayer
-    private var sessionObserver: NSObjectProtocol?
+    private var sessionObserver: (any NSObjectProtocol)?
 
     init(session: AVCaptureSession) {
         previewLayer = AVCaptureVideoPreviewLayer(session: session)

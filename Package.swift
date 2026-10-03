@@ -7,6 +7,10 @@ let testingPluginFlags: [SwiftSetting] =
     FileManager.default.fileExists(atPath: commandLineToolsTestingPlugins)
     ? [.unsafeFlags(["-plugin-path", commandLineToolsTestingPlugins])]
     : []
+let strictSettings: [SwiftSetting] = [
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
 
 let package = Package(
     name: "Zeigefinger",
@@ -18,15 +22,16 @@ let package = Package(
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.10.0")
     ],
     targets: [
-        .target(name: "ZeigefingerCore"),
+        .target(name: "ZeigefingerCore", swiftSettings: strictSettings),
         .executableTarget(
             name: "Zeigefinger",
-            dependencies: ["ZeigefingerCore", "KeyboardShortcuts"]
+            dependencies: ["ZeigefingerCore", "KeyboardShortcuts"],
+            swiftSettings: strictSettings
         ),
         .testTarget(
             name: "ZeigefingerCoreTests",
             dependencies: ["ZeigefingerCore"],
-            swiftSettings: testingPluginFlags
+            swiftSettings: testingPluginFlags + strictSettings
         ),
     ]
 )
