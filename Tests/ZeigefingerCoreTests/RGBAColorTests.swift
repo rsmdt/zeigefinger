@@ -14,3 +14,12 @@ import Testing
 @Test func hexClampsOutOfRangeChannels() {
     #expect(RGBAColor(red: 1.5, green: -1, blue: 0.5).hex == "#FF0080")
 }
+
+@Test func rejectsSignedHex() {
+    #expect(RGBAColor(hex: "#+FFFFF") == nil)
+    #expect(RGBAColor(hex: "-00000") == nil)
+}
+
+@Test func parsesLowercaseHex() {
+    #expect(RGBAColor(hex: "#0a84ff")?.hex == "#0A84FF")
+}

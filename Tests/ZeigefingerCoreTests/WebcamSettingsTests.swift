@@ -28,3 +28,11 @@ import Testing
     #expect(!settings.webcam.isMirrored)
     #expect(settings.highlight.size == 80)
 }
+
+@Test func decodedWebcamSizeIsClamped() {
+    #expect(decodeSettings(#"{"webcam":{"size":5000}}"#).webcam.size == WebcamSettings.sizeRange.upperBound)
+}
+
+@Test func unknownLegacyBubbleSizeFallsBackToDefault() {
+    #expect(decodeSettings(#"{"webcam":{"size":"huge"}}"#).webcam.size == WebcamSettings().size)
+}

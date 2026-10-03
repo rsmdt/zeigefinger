@@ -64,3 +64,7 @@ import Testing
     #expect(hiding.delay == 6)
     #expect(hiding.hidesWhenTyping)
 }
+
+@Test func decodedDelayIsClamped() {
+    #expect(decodeSettings(#"{"hiding":{"delay":60}}"#).hiding.delay == HidingSettings.delayRange.upperBound)
+}

@@ -56,3 +56,15 @@ func legacyHighlightShapesKeepTheirLook(stored: String, shape: HighlightShape, i
     #expect(highlight.size == 90)
     #expect(highlight.color.hex == "#FF0000")
 }
+
+@Test func unknownHighlightShapeKeepsStoredFill() {
+    let highlight = decodeSettings(#"{"highlight":{"shape":"triangle","isFilled":true}}"#).highlight
+    #expect(highlight.shape == .circle)
+    #expect(highlight.isFilled)
+}
+
+@Test func decodedHighlightValuesAreClamped() {
+    let highlight = decodeSettings(#"{"highlight":{"size":900,"opacity":0}}"#).highlight
+    #expect(highlight.size == HighlightSettings.sizeRange.upperBound)
+    #expect(highlight.opacity == HighlightSettings.opacityRange.lowerBound)
+}

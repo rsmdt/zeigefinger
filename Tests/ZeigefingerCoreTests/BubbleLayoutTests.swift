@@ -116,3 +116,38 @@ private let left = BubbleDisplay(
 @Test func dropWithoutDisplaysGivesNothing() {
     #expect(BubbleLayout.drop(origin: .zero, size: size, displays: []) == nil)
 }
+
+@Test(arguments: [
+    (0.2, 0.9, 0.0, 1.0),
+    (0.8, 0.9, 1.0, 1.0),
+    (0.2, 0.1, 0.0, 0.0),
+    (0.8, 0.1, 1.0, 0.0),
+])
+func movesEachCornerToTheSameCornerOnMain(x: Double, y: Double, expectedX: Double, expectedY: Double) {
+    let placement = BubblePlacement(displayID: 5, relativeX: x, relativeY: y)
+    let resolved = placement.resolved(availableDisplayIDs: [1], mainDisplayID: 1)
+    #expect(resolved == BubblePlacement(displayID: 1, relativeX: expectedX, relativeY: expectedY))
+}
+
+@Test func exactCenterResolvesToTopRight() {
+    let placement = BubblePlacement(displayID: 5, relativeX: 0.5, relativeY: 0.5)
+    #expect(
+        placement.resolved(availableDisplayIDs: [1], mainDisplayID: 1)
+            == BubblePlacement(displayID: 1, relativeX: 1, relativeY: 1))
+}
+
+@Test func initClampsRelativeCoordinates() {
+    let placement = BubblePlacement(displayID: nil, relativeX: -2, relativeY: 7)
+    #expect(placement.relativeX == 0)
+    #expect(placement.relativeY == 1)
+}
+
+@Test func bubbleLargerThanVisibleAreaStaysAtMarginOrigin() {
+    let small = CGRect(x: 0, y: 0, width: 300, height: 300)
+    let big = CGSize(width: 400, height: 400)
+    let margin = BubbleLayout.margin
+    #expect(BubbleLayout.origin(for: .defaultPlacement, size: big, in: small) == CGPoint(x: margin, y: margin))
+    #expect(BubbleLayout.snappedOrigin(CGPoint(x: 120, y: 80), size: big, in: small) == CGPoint(x: margin, y: margin))
+    let placement = BubbleLayout.placement(forOrigin: CGPoint(x: margin, y: margin), size: big, in: small, displayID: 1)
+    #expect(placement == BubblePlacement(displayID: 1, relativeX: 0, relativeY: 0))
+}

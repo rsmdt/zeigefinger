@@ -41,3 +41,20 @@ private let screen = CGSize(width: 1600, height: 1000)
     for _ in 0..<40 { point = ZoomGeometry.smoothed(from: point, toward: target) }
     #expect(point == target)
 }
+
+@Test func levelBelowOneShowsWholeScreen() {
+    #expect(
+        ZoomGeometry.sourceRect(focus: CGPoint(x: 300, y: 200), screenSize: screen, level: 0.5)
+            == CGRect(origin: .zero, size: screen))
+}
+
+@Test func unitRectOfZeroSizedScreenIsFullUnit() {
+    #expect(
+        ZoomGeometry.unitRect(CGRect(x: 1, y: 2, width: 3, height: 4), in: .zero)
+            == CGRect(x: 0, y: 0, width: 1, height: 1))
+}
+
+@Test func smoothingFactorAboveOneJumpsToTarget() {
+    let target = CGPoint(x: 100, y: 40)
+    #expect(ZoomGeometry.smoothed(from: .zero, toward: target, factor: 5) == target)
+}

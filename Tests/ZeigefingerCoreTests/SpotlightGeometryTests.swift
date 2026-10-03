@@ -29,3 +29,12 @@ import Testing
         settings: spotlight, coveringScreens: [CGRect(x: 0, y: 0, width: 100, height: 100)])
     #expect(geometry.clearUntil == geometry.fullDimFrom)
 }
+
+@Test func spotlightWithNoScreensCoversOnlyOuterRadius() {
+    var spotlight = SpotlightSettings()
+    spotlight.radius = 100
+    spotlight.softness = 50
+    let geometry = SpotlightGeometry(settings: spotlight, coveringScreens: [])
+    #expect(geometry.extent == 150)
+    #expect(geometry.fullDimFrom == 1)
+}
