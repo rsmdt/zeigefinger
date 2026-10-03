@@ -1,12 +1,6 @@
 // swift-tools-version: 6.2
-import Foundation
 import PackageDescription
 
-let commandLineToolsTestingPlugins = "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing"
-let testingPluginFlags: [SwiftSetting] =
-    FileManager.default.fileExists(atPath: commandLineToolsTestingPlugins)
-    ? [.unsafeFlags(["-plugin-path", commandLineToolsTestingPlugins])]
-    : []
 let strictSettings: [SwiftSetting] = [
     .enableUpcomingFeature("ExistentialAny"),
     .enableUpcomingFeature("MemberImportVisibility"),
@@ -31,7 +25,7 @@ let package = Package(
         .testTarget(
             name: "ZeigefingerCoreTests",
             dependencies: ["ZeigefingerCore"],
-            swiftSettings: testingPluginFlags + strictSettings
+            swiftSettings: strictSettings
         ),
     ]
 )
