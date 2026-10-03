@@ -145,6 +145,12 @@ highlight on top, stream only while active.
 Developer ID signing, notarization, DMG, Sparkle 2 updates, final `.icon` app icon.
 Launch at login (`SMAppService`) is already done, as "Start at Login" in the menu.
 
+- verify: the release signature has a secure timestamp: sign with
+  `codesign --force --options runtime --timestamp --entitlements … --sign "Developer ID Application: …"`
+  and check that `codesign -dvv` shows `Timestamp=` (notarization rejects signatures without one;
+  dev builds stay without it, since `--timestamp` is invalid for ad-hoc signing)
+- verify: hardened runtime on and no `get-task-allow` entitlement in the notarized build
+
 ## Development notes
 
 - **Signing:** run `just dev-cert` once. Builds are then signed with a stable self-signed identity,
