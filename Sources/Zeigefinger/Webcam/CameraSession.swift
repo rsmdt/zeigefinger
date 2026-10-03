@@ -24,6 +24,7 @@ final class CameraSession: @unchecked Sendable {
                 if let input { session.removeInput(input) }
                 input = device.flatMap { try? AVCaptureDeviceInput(device: $0) }
                 if let input, session.canAddInput(input) { session.addInput(input) }
+                if session.canSetSessionPreset(.hd1280x720) { session.sessionPreset = .hd1280x720 }
                 session.commitConfiguration()
             }
             if !session.isRunning { session.startRunning() }
