@@ -1,3 +1,4 @@
+import Foundation
 @testable import ZeigefingerCore
 
 func customizedSettings() -> AppSettings {
@@ -29,4 +30,8 @@ func customizedSettings() -> AppSettings {
     settings.hiding.delay = 8
     settings.hiding.hidesWhenTyping = false
     return settings
+}
+
+func decodeSettings(_ json: String) -> AppSettings {
+    AppSettings.decoded(from: Data(json.utf8))
 }

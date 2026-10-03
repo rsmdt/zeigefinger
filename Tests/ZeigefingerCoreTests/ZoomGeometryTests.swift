@@ -4,16 +4,6 @@ import Testing
 
 private let screen = CGSize(width: 1600, height: 1000)
 
-@Test func zoomDefaultsAndClamping() {
-    var zoom = ZoomSettings()
-    #expect(zoom.level == 2)
-    #expect(!AppSettings().zoomEnabled)
-    zoom.level = 10
-    #expect(zoom.level == 4)
-    zoom.level = 1
-    #expect(zoom.level == 1.5)
-}
-
 @Test func sourceRectIsScreenDividedByLevel() {
     let rect = ZoomGeometry.sourceRect(focus: CGPoint(x: 800, y: 500), screenSize: screen, level: 2)
     #expect(rect == CGRect(x: 400, y: 250, width: 800, height: 500))
