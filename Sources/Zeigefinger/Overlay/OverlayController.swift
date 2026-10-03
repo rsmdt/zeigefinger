@@ -73,11 +73,10 @@ final class OverlayController {
             zoomEngine.stop()
             return
         }
-        guard Permissions.hasScreenRecording else {
-            Permissions.requestScreenRecording()
-            status.refresh()
+        guard status.checkScreenRecording() == .allowed else {
+            let state = status.requestScreenRecording()
             zoomFailed(
-                status.screenRecording == .relaunchNeeded
+                state == .relaunchNeeded
                     ? "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings, then relaunch."
                     : "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings."
             )

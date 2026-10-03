@@ -41,27 +41,25 @@ final class WebcamController {
             hide()
             return
         }
-        switch Permissions.camera {
-        case .authorized:
+        switch status.checkCamera() {
+        case .allowed:
             show(webcam)
-        case .notDetermined:
+        case .notAsked:
             Task {
-                let granted = await Permissions.requestCamera()
-                status.refresh()
+                let state = await status.requestCamera()
                 guard store.settings.webcamEnabled else { return }
-                if granted {
+                if state == .allowed {
                     show(store.settings.webcam)
                 } else {
                     cameraDenied()
                 }
             }
-        default:
+        case .denied, .relaunchNeeded:
             cameraDenied()
         }
     }
 
     private func cameraDenied() {
-        status.refresh()
         status.webcamProblem = "\(Feature.webcam.title) needs Camera access. Allow Zeigefinger in System Settings."
         store.settings.webcamEnabled = false
     }

@@ -20,6 +20,26 @@ final class SystemStatus {
         startsAtLogin = LoginItem.isEnabled
     }
 
+    func checkCamera() -> PermissionState {
+        camera = Permissions.cameraState
+        return camera
+    }
+
+    func requestCamera() async -> PermissionState {
+        _ = await Permissions.requestCamera()
+        return checkCamera()
+    }
+
+    func checkScreenRecording() -> PermissionState {
+        screenRecording = Permissions.screenRecordingState
+        return screenRecording
+    }
+
+    func requestScreenRecording() -> PermissionState {
+        Permissions.requestScreenRecording()
+        return checkScreenRecording()
+    }
+
     func setStartsAtLogin(_ enabled: Bool) {
         LoginItem.setEnabled(enabled)
         startsAtLogin = LoginItem.isEnabled
