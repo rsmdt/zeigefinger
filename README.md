@@ -23,7 +23,7 @@ Zeigefinger draws its effects in transparent, click-through windows on top of ev
 display and Space. Any **full-screen** share or recording made through macOS, such as Zoom, Teams, Meet,
 QuickTime or OBS, captures them automatically. Sharing a single window or app doesn't include them.
 
-Everything runs locally. Zeigefinger makes no network connections.
+Everything runs locally: no analytics, no tracking, and nothing you show or do leaves your Mac.
 
 ## Permissions
 

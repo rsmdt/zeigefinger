@@ -119,3 +119,21 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   models. The test target passes `-plugin-path` to the Command Line Tools' `plugins/testing` directory.
 - **Why:** The Command Line Tools (27.0) don't ship the `SwiftUIMacros` plugin, and the Swift Build
   backend doesn't find `TestingMacros` without the explicit path.
+
+## D18 — No data sharing instead of no networking
+
+- **Decision:** Zeigefinger collects and shares no data: no analytics, tracking or uploads. Network
+  access is allowed only for license activation when a key is entered and for update checks, and
+  neither sends user data.
+- **Why:** "Offline" was meant as a privacy promise. Selling outside the App Store needs license
+  activation and updates, which share nothing about the user.
+- **Previously:** No networking of any kind.
+
+## D19 — Full-featured trial, then a free core
+
+- **Decision:** A time-limited trial unlocks every feature. Afterwards, Cursor Highlight and Click
+  Ripple stay free; Spotlight, Zoom Screen and Webcam Bubble need a one-time purchase.
+- **Why:** Presenters need to test every feature in a real call before paying, and the free core keeps
+  the app useful against the $3–5 highlight-only apps.
+- **Open:** sales channel (Mac App Store, Setapp, own website), trial length and price
+  (competitors: $14.99 one-time); nothing is built yet.

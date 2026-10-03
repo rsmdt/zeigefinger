@@ -13,7 +13,8 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 ## Non-goals
 
-- No streaming, recording, uploading or networking of any kind. Everything stays local and offline.
+- No streaming, recording, uploading, analytics or tracking. Screen, camera and settings never leave
+  the Mac; the only network access is license activation and update checks (D18).
 - No annotation / drawing tools.
 - No integration with specific sharing apps.
 - Overlays are not visible when the user shares a single window or app instead of the whole screen;
@@ -108,7 +109,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
   verified with `screencapture` and a QuickTime screen recording
 - CPU usage below 2% while moving the cursor with highlight enabled
 - No permission prompts for features the user has not enabled
-- No network access
+- No data collection or sharing; network access only for license activation and update checks
 
 ## Success criteria
 
@@ -128,7 +129,7 @@ notarization, DMG, auto-updates, final icon) is not part of this definition.
    settings survive a restart.
 6. **Permissions only when needed** — highlight, spotlight and ripple need none; the Camera prompt
    appears only when the webcam is turned on; the Screen Recording prompt only when zoom is turned on.
-7. **Light and fully offline** — under 2% CPU while the cursor moves; no network access.
+7. **Light and private** — under 2% CPU while the cursor moves; no data collection or sharing.
 8. **Builds without Xcode** — `just app` produces a signed `Zeigefinger.app` that runs on
    macOS 26+, and `swift test` passes.
 
