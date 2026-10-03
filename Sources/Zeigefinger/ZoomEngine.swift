@@ -2,13 +2,15 @@ import AppKit
 import CoreMedia
 import ScreenCaptureKit
 
-final class ZoomStream: NSObject, SCStreamOutput, @unchecked Sendable {
+final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
     private let layer: CALayer
+    private let onStop: @MainActor (any Error) -> Void
     private let queue = DispatchQueue(label: "com.r16t.zeigefinger.zoom")
     private var stream: SCStream?
 
-    init(layer: CALayer) {
+    init(layer: CALayer, onStop: @escaping @MainActor (any Error) -> Void) {
         self.layer = layer
+        self.onStop = onStop
     }
 
     @MainActor func start(display: SCDisplay, excluding applications: [SCRunningApplication], scale: CGFloat) async throws {
@@ -20,7 +22,7 @@ final class ZoomStream: NSObject, SCStreamOutput, @unchecked Sendable {
         configuration.showsCursor = false
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 60)
         configuration.queueDepth = 4
-        let stream = SCStream(filter: filter, configuration: configuration, delegate: nil)
+        let stream = SCStream(filter: filter, configuration: configuration, delegate: self)
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
         self.stream = stream
         try await stream.startCapture()
@@ -33,6 +35,10 @@ final class ZoomStream: NSObject, SCStreamOutput, @unchecked Sendable {
         CATransaction.setDisableActions(true)
         layer.contents = nil
         CATransaction.commit()
+    }
+
+    func stream(_ stream: SCStream, didStopWithError error: any Error) {
+        Task { @MainActor in onStop(error) }
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -57,30 +63,34 @@ final class ZoomEngine {
     private var startTask: Task<Void, Never>?
     private(set) var isRunning = false
 
-    func start(screens: [NSScreen], layers: [CALayer], onFailure: @escaping @MainActor () -> Void) {
+    func start(screens: [NSScreen], layers: [CALayer], onFailure: @escaping @MainActor (any Error) -> Void) {
         stop()
         isRunning = true
         let ownBundleID = Bundle.main.bundleIdentifier
         let targets = zip(screens, layers).map { (displayID: $0.displayID, scale: $0.backingScaleFactor, layer: $1) }
-        startTask = Task {
+        startTask = Task { [weak self] in
+            var started: [ZoomStream] = []
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
                 let ownApps = content.applications.filter { $0.bundleIdentifier == ownBundleID }
-                var started: [ZoomStream] = []
                 for target in targets {
                     guard let display = content.displays.first(where: { $0.displayID == target.displayID }) else { continue }
-                    let stream = ZoomStream(layer: target.layer)
+                    let stream = ZoomStream(layer: target.layer) { [weak self] error in
+                        self?.stop()
+                        onFailure(error)
+                    }
                     try await stream.start(display: display, excluding: ownApps, scale: target.scale)
                     started.append(stream)
                 }
-                guard !Task.isCancelled else {
+                guard let self, !Task.isCancelled else {
                     for stream in started { await stream.stop() }
                     return
                 }
                 streams = started
             } catch {
-                isRunning = false
-                onFailure()
+                for stream in started { await stream.stop() }
+                self?.isRunning = false
+                onFailure(error)
             }
         }
     }

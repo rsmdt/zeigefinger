@@ -4,6 +4,7 @@ import ZeigefingerCore
 @MainActor
 final class OverlayController {
     private let store: SettingsStore
+    private let status: SystemStatus
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
     private var panels: [(panel: OverlayPanel, view: OverlayView)] = []
@@ -11,8 +12,9 @@ final class OverlayController {
     private var screenObserver: NSObjectProtocol?
     private var clickMonitor: ClickMonitor?
 
-    init(store: SettingsStore) {
+    init(store: SettingsStore, status: SystemStatus) {
         self.store = store
+        self.status = status
         rebuildPanels()
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
@@ -64,13 +66,24 @@ final class OverlayController {
         }
         guard Permissions.hasScreenRecording else {
             Permissions.requestScreenRecording()
-            store.settings.zoomEnabled = false
+            status.refresh()
+            zoomFailed(
+                status.screenRecording == .relaunchNeeded
+                    ? "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings, then relaunch."
+                    : "\(Feature.zoom.title) needs Screen Recording. Allow Zeigefinger in System Settings."
+            )
             return
         }
         guard restart || !zoomEngine.isRunning else { return }
-        zoomEngine.start(screens: screens, layers: panels.map(\.view.zoomLayer)) { [weak self] in
-            self?.store.settings.zoomEnabled = false
+        status.zoomProblem = nil
+        zoomEngine.start(screens: screens, layers: panels.map(\.view.zoomLayer)) { [weak self] error in
+            self?.zoomFailed("\(Feature.zoom.title) stopped: \(error.localizedDescription)")
         }
+    }
+
+    private func zoomFailed(_ problem: String) {
+        status.zoomProblem = problem
+        store.settings.zoomEnabled = false
     }
 
     private func configurePointerTracker() {
