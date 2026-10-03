@@ -18,17 +18,18 @@ public struct HidingSettings: Codable, Equatable, Sendable {
         self = decoded
     }
 
-    public func shouldHide(secondsSinceMovement: Double, isTyping: Bool) -> Bool {
-        guard hidesWhenInactive else { return false }
-        if secondsSinceMovement >= delay { return true }
-        return hidesWhenTyping && isTyping
+    public var effectiveHidesWhenTyping: Bool {
+        hidesWhenInactive && hidesWhenTyping
     }
 
-    public static func isTyping(
-        secondsSinceKeyPress: Double,
+    public func shouldHide(
         secondsSinceMovement: Double,
+        secondsSinceKeyPress: Double,
         secondsSinceOwnShortcut: Double
     ) -> Bool {
-        secondsSinceKeyPress < secondsSinceMovement && secondsSinceKeyPress < secondsSinceOwnShortcut
+        guard hidesWhenInactive else { return false }
+        if secondsSinceMovement >= delay { return true }
+        let isTyping = secondsSinceKeyPress < secondsSinceMovement && secondsSinceKeyPress < secondsSinceOwnShortcut
+        return hidesWhenTyping && isTyping
     }
 }

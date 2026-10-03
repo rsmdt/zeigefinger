@@ -264,7 +264,7 @@ struct SettingsView: View {
 
     private var hidesWhenTyping: Binding<Bool> {
         Binding(
-            get: { store.settings.hiding.hidesWhenInactive && store.settings.hiding.hidesWhenTyping },
+            get: { store.settings.hiding.effectiveHidesWhenTyping },
             set: { store.settings.hiding.hidesWhenTyping = $0 }
         )
     }

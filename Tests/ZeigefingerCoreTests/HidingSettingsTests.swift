@@ -9,44 +9,53 @@ import Testing
     #expect(hiding.hidesWhenTyping)
 }
 
+private let longAgo = 100.0
+
 @Test func hidesAfterTheInactivityDelay() {
     let hiding = HidingSettings()
-    #expect(!hiding.shouldHide(secondsSinceMovement: 2.9, isTyping: false))
-    #expect(hiding.shouldHide(secondsSinceMovement: 3, isTyping: false))
+    #expect(
+        !hiding.shouldHide(secondsSinceMovement: 2.9, secondsSinceKeyPress: longAgo, secondsSinceOwnShortcut: longAgo))
+    #expect(hiding.shouldHide(secondsSinceMovement: 3, secondsSinceKeyPress: longAgo, secondsSinceOwnShortcut: longAgo))
 }
 
-@Test func hidesInstantlyWhenTyping() {
+@Test func keyPressAfterTheLastMovementHidesInstantly() {
     let hiding = HidingSettings()
-    #expect(hiding.shouldHide(secondsSinceMovement: 0.2, isTyping: true))
+    #expect(hiding.shouldHide(secondsSinceMovement: 2, secondsSinceKeyPress: 0.1, secondsSinceOwnShortcut: longAgo))
+}
+
+@Test func keyPressBeforeTheLastMovementDoesNotHide() {
+    let hiding = HidingSettings()
+    #expect(!hiding.shouldHide(secondsSinceMovement: 0.1, secondsSinceKeyPress: 2, secondsSinceOwnShortcut: longAgo))
+}
+
+@Test func simultaneousKeyAndMoveIsNotTyping() {
+    let hiding = HidingSettings()
+    #expect(!hiding.shouldHide(secondsSinceMovement: 0.5, secondsSinceKeyPress: 0.5, secondsSinceOwnShortcut: longAgo))
+}
+
+@Test func ownShortcutDoesNotHideInstantly() {
+    let hiding = HidingSettings()
+    #expect(!hiding.shouldHide(secondsSinceMovement: 2, secondsSinceKeyPress: 0.3, secondsSinceOwnShortcut: 0.2))
+}
+
+@Test func typingAfterOwnShortcutHidesInstantly() {
+    let hiding = HidingSettings()
+    #expect(hiding.shouldHide(secondsSinceMovement: 2, secondsSinceKeyPress: 0.1, secondsSinceOwnShortcut: 0.8))
 }
 
 @Test func instantHidingCanBeTurnedOff() {
     var hiding = HidingSettings()
     hiding.hidesWhenTyping = false
-    #expect(!hiding.shouldHide(secondsSinceMovement: 0.2, isTyping: true))
-    #expect(hiding.shouldHide(secondsSinceMovement: 5, isTyping: true))
+    #expect(!hiding.shouldHide(secondsSinceMovement: 0.2, secondsSinceKeyPress: 0.1, secondsSinceOwnShortcut: longAgo))
+    #expect(hiding.shouldHide(secondsSinceMovement: 5, secondsSinceKeyPress: 0.1, secondsSinceOwnShortcut: longAgo))
 }
 
-@Test func nothingHidesWhenInactiveHidingIsOff() {
+@Test func typingWithInactiveOffNeverHides() {
     var hiding = HidingSettings()
     hiding.hidesWhenInactive = false
-    #expect(!hiding.shouldHide(secondsSinceMovement: 60, isTyping: true))
-}
-
-@Test func keyPressAfterTheLastMovementIsTyping() {
-    #expect(HidingSettings.isTyping(secondsSinceKeyPress: 0.1, secondsSinceMovement: 2, secondsSinceOwnShortcut: 100))
-}
-
-@Test func keyPressBeforeTheLastMovementIsNotTyping() {
-    #expect(!HidingSettings.isTyping(secondsSinceKeyPress: 2, secondsSinceMovement: 0.1, secondsSinceOwnShortcut: 100))
-}
-
-@Test func ownShortcutIsNotTyping() {
-    #expect(!HidingSettings.isTyping(secondsSinceKeyPress: 0.3, secondsSinceMovement: 5, secondsSinceOwnShortcut: 0.2))
-}
-
-@Test func typingAfterOwnShortcutIsTyping() {
-    #expect(HidingSettings.isTyping(secondsSinceKeyPress: 0.1, secondsSinceMovement: 5, secondsSinceOwnShortcut: 0.8))
+    #expect(!hiding.shouldHide(secondsSinceMovement: 60, secondsSinceKeyPress: 0.1, secondsSinceOwnShortcut: longAgo))
+    #expect(!hiding.effectiveHidesWhenTyping)
+    #expect(hiding.hidesWhenTyping)
 }
 
 @Test func delayIsClamped() {
