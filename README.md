@@ -36,7 +36,8 @@ xcrun --show-sdk-version         # 26.0 or newer
 ```sh
 just                             # list all recipes
 just build                       # swift build -c release
-just app                         # build → .build/Zeigefinger.app → ad-hoc sign
+just dev-cert                    # once: self-signed signing identity so permissions survive rebuilds
+just app                         # build → .build/Zeigefinger.app → sign
 just run                         # app + launch
 just test                        # unit tests (ZeigefingerCore)
 just verify                      # check the code signature of the app
@@ -63,8 +64,9 @@ permission in System Settings → Privacy & Security.
 
 ## Development notes
 
-- **Ad-hoc signing:** every build gets a new code signature, so macOS asks for permissions again
-  after each build. Stale entries pile up in System Settings; clear them with `just reset`.
+- **Signing:** run `just dev-cert` once. Builds are then signed with a stable self-signed identity,
+  so Camera and Screen Recording grants survive rebuilds. Without it, builds are signed ad-hoc and
+  macOS asks again after every build. Clear grants with `just reset` to retest the prompts.
 - **Coordinates:** AppKit (`NSEvent.mouseLocation`, `NSScreen.frame`) measures from the bottom-left of
   the primary display; Core Graphics and ScreenCaptureKit measure from the top-left. Convert in
   `ZeigefingerCore` and unit-test it, especially with multiple displays.

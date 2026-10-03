@@ -1,6 +1,7 @@
 app_name := "Zeigefinger"
 bundle_id := "com.r16t.zeigefinger"
 app := ".build/" + app_name + ".app"
+dev_identity := "Zeigefinger Development"
 
 [private]
 default:
@@ -10,13 +11,15 @@ default:
 build:
     swift build -c release
 
-[doc("Assemble and ad-hoc sign Zeigefinger.app")]
+[doc("Assemble and sign Zeigefinger.app (development identity if present, else ad-hoc)")]
 app: build
     rm -rf {{app}}
     mkdir -p {{app}}/Contents/MacOS {{app}}/Contents/Resources
     cp "$(swift build -c release --show-bin-path)/{{app_name}}" {{app}}/Contents/MacOS/
+    cp -R "$(swift build -c release --show-bin-path)"/*.bundle {{app}}/Contents/Resources/
     cp Resources/Info.plist {{app}}/Contents/
-    codesign --force --options runtime --entitlements Resources/{{app_name}}.entitlements --sign - {{app}}
+    codesign --force --options runtime --entitlements Resources/{{app_name}}.entitlements \
+        --sign "$(security find-certificate -c '{{dev_identity}}' >/dev/null 2>&1 && echo '{{dev_identity}}' || echo -)" {{app}}
 
 [doc("Build and launch Zeigefinger.app")]
 run: app
@@ -34,6 +37,25 @@ verify:
 [doc("Zip Zeigefinger.app for distribution as a CI artifact")]
 zip: app
     ditto -c -k --keepParent {{app}} .build/{{app_name}}.zip
+
+[doc("Create a self-signed code-signing identity so permissions survive rebuilds")]
+dev-cert:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if security find-certificate -c "{{dev_identity}}" >/dev/null 2>&1; then
+        echo "{{dev_identity}} already exists"
+        exit 0
+    fi
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN={{dev_identity}}" \
+        -addext "basicConstraints=critical,CA:false" \
+        -addext "keyUsage=critical,digitalSignature" \
+        -addext "extendedKeyUsage=critical,codeSigning" \
+        -keyout "$tmp/key.pem" -out "$tmp/cert.pem"
+    openssl pkcs12 -export -legacy -inkey "$tmp/key.pem" -in "$tmp/cert.pem" \
+        -name "{{dev_identity}}" -out "$tmp/identity.p12" -passout pass:zeigefinger
+    security import "$tmp/identity.p12" -k login.keychain-db -P zeigefinger -T /usr/bin/codesign
 
 [doc("Reset all granted permissions for Zeigefinger")]
 reset:
