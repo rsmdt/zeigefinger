@@ -125,6 +125,35 @@ struct SettingsView: View {
                 SliderRow("Size", value: $store.settings.highlight.size, in: HighlightSettings.sizeRange)
                 SliderRow("Opacity", value: $store.settings.highlight.opacity, in: HighlightSettings.opacityRange)
             }
+            ResettableSection("Hiding", reset: { store.reset(.hiding) }) {
+                Toggle(isOn: $store.settings.hiding.hidesWhenInactive) {
+                    Text("Hide when inactive")
+                    Text("The highlight fades out when the pointer stops moving.")
+                }
+                .toggleStyle(.switch)
+                Group {
+                    LabeledContent {
+                        HStack {
+                            Slider(value: $store.settings.hiding.delay, in: HidingSettings.delayRange, step: 1)
+                                .frame(width: 180)
+                            Text(store.settings.hiding.delay.formatted(.number.precision(.fractionLength(0))) + " s")
+                                .monospacedDigit()
+                                .frame(width: 44, alignment: .trailing)
+                        }
+                    } label: {
+                        Text("After")
+                            .padding(.leading, 20)
+                    }
+                    Toggle(isOn: hidesWhenTyping) {
+                        Text("Hide instantly when typing")
+                        Text("The highlight disappears as soon as macOS hides the pointer while you type.")
+                    }
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .padding(.leading, 20)
+                }
+                .disabled(!store.settings.hiding.hidesWhenInactive)
+            }
         }
     }
 
@@ -292,6 +321,13 @@ struct SettingsView: View {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         store.resetAll()
         Hotkeys.resetToDefaults()
+    }
+
+    private var hidesWhenTyping: Binding<Bool> {
+        Binding(
+            get: { store.settings.hiding.hidesWhenInactive && store.settings.hiding.hidesWhenPointerHidden },
+            set: { store.settings.hiding.hidesWhenPointerHidden = $0 }
+        )
     }
 
     private func colorBinding(_ keyPath: WritableKeyPath<AppSettings, RGBAColor>) -> Binding<Color> {
