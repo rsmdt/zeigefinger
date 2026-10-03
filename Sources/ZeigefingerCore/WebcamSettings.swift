@@ -19,16 +19,17 @@ public struct WebcamSettings: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let defaults = WebcamSettings()
-        shape = (try? container.decodeIfPresent(BubbleShape.self, forKey: .shape)) ?? defaults.shape
+        var decoded = WebcamSettings()
+        decoded.shape = container.value(.shape, default: decoded.shape)
         if let points = try? container.decodeIfPresent(Double.self, forKey: .size) {
-            size = points.clamped(to: Self.sizeRange)
-        } else {
-            size = Self.legacySizes[(try? container.decodeIfPresent(String.self, forKey: .size)) ?? ""] ?? defaults.size
+            decoded.size = points
+        } else if let legacySize = Self.legacySizes[container.value(.size, default: "")] {
+            decoded.size = legacySize
         }
-        isMirrored = (try? container.decodeIfPresent(Bool.self, forKey: .isMirrored)) ?? defaults.isMirrored
-        cameraID = try? container.decodeIfPresent(String.self, forKey: .cameraID)
-        placement = (try? container.decodeIfPresent(BubblePlacement.self, forKey: .placement)) ?? defaults.placement
+        decoded.isMirrored = container.value(.isMirrored, default: decoded.isMirrored)
+        decoded.cameraID = try? container.decodeIfPresent(String.self, forKey: .cameraID)
+        decoded.placement = container.value(.placement, default: decoded.placement)
+        self = decoded
     }
 
     public var cornerRadius: Double {

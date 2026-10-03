@@ -9,6 +9,16 @@ public struct RippleSettings: Codable, Equatable, Sendable {
     public var duration: Double = 0.45
 
     public init() {}
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var decoded = RippleSettings()
+        decoded.leftColor = container.value(.leftColor, default: decoded.leftColor)
+        decoded.rightColor = container.value(.rightColor, default: decoded.rightColor)
+        decoded.size = container.value(.size, default: decoded.size)
+        decoded.duration = container.value(.duration, default: decoded.duration)
+        self = decoded
+    }
 }
 
 public enum MouseButton: Sendable {

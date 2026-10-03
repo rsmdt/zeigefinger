@@ -20,6 +20,15 @@ public struct BubblePlacement: Codable, Equatable, Sendable {
         self.relativeY = relativeY.clamped(to: 0...1)
     }
 
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            displayID: try? container.decodeIfPresent(UInt32.self, forKey: .displayID),
+            relativeX: container.value(.relativeX, default: Self.defaultPlacement.relativeX),
+            relativeY: container.value(.relativeY, default: Self.defaultPlacement.relativeY)
+        )
+    }
+
     public var nearestCorner: BubbleCorner {
         switch (relativeX >= 0.5, relativeY >= 0.5) {
         case (false, true): .topLeft

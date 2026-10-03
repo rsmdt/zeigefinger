@@ -27,22 +27,22 @@ public struct HighlightSettings: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let defaults = HighlightSettings()
-        let storedShape = (try? container.decodeIfPresent(String.self, forKey: .shape)) ?? ""
+        var decoded = HighlightSettings()
+        let storedShape = container.value(.shape, default: "")
         let storedFill = try? container.decodeIfPresent(Bool.self, forKey: .isFilled)
         if let storedFill, let shape = HighlightShape(rawValue: storedShape) {
-            self.shape = shape
-            isFilled = storedFill
+            decoded.shape = shape
+            decoded.isFilled = storedFill
         } else if let legacy = Self.legacyShapes[storedShape] {
-            shape = legacy.shape
-            isFilled = legacy.isFilled
+            decoded.shape = legacy.shape
+            decoded.isFilled = legacy.isFilled
         } else {
-            shape = defaults.shape
-            isFilled = storedFill ?? defaults.isFilled
+            decoded.isFilled = storedFill ?? decoded.isFilled
         }
-        color = (try? container.decodeIfPresent(RGBAColor.self, forKey: .color)) ?? defaults.color
-        size = ((try? container.decodeIfPresent(Double.self, forKey: .size)) ?? defaults.size).clamped(to: Self.sizeRange)
-        opacity = ((try? container.decodeIfPresent(Double.self, forKey: .opacity)) ?? defaults.opacity).clamped(to: Self.opacityRange)
+        decoded.color = container.value(.color, default: decoded.color)
+        decoded.size = container.value(.size, default: decoded.size)
+        decoded.opacity = container.value(.opacity, default: decoded.opacity)
+        self = decoded
     }
 
     public var cornerRadius: Double {

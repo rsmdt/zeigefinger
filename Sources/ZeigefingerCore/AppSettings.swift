@@ -18,17 +18,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = AppSettings()
-        highlightEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .highlightEnabled)) ?? defaults.highlightEnabled
-        highlight = (try? container.decodeIfPresent(HighlightSettings.self, forKey: .highlight)) ?? defaults.highlight
-        rippleEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .rippleEnabled)) ?? defaults.rippleEnabled
-        ripple = (try? container.decodeIfPresent(RippleSettings.self, forKey: .ripple)) ?? defaults.ripple
-        spotlightEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .spotlightEnabled)) ?? defaults.spotlightEnabled
-        spotlight = (try? container.decodeIfPresent(SpotlightSettings.self, forKey: .spotlight)) ?? defaults.spotlight
-        webcamEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .webcamEnabled)) ?? defaults.webcamEnabled
-        webcam = (try? container.decodeIfPresent(WebcamSettings.self, forKey: .webcam)) ?? defaults.webcam
-        zoomEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .zoomEnabled)) ?? defaults.zoomEnabled
-        zoom = (try? container.decodeIfPresent(ZoomSettings.self, forKey: .zoom)) ?? defaults.zoom
-        hiding = (try? container.decodeIfPresent(HidingSettings.self, forKey: .hiding)) ?? defaults.hiding
+        highlightEnabled = container.value(.highlightEnabled, default: defaults.highlightEnabled)
+        highlight = container.value(.highlight, default: defaults.highlight)
+        rippleEnabled = container.value(.rippleEnabled, default: defaults.rippleEnabled)
+        ripple = container.value(.ripple, default: defaults.ripple)
+        spotlightEnabled = container.value(.spotlightEnabled, default: defaults.spotlightEnabled)
+        spotlight = container.value(.spotlight, default: defaults.spotlight)
+        webcamEnabled = container.value(.webcamEnabled, default: defaults.webcamEnabled)
+        webcam = container.value(.webcam, default: defaults.webcam)
+        zoomEnabled = container.value(.zoomEnabled, default: defaults.zoomEnabled)
+        zoom = container.value(.zoom, default: defaults.zoom)
+        hiding = container.value(.hiding, default: defaults.hiding)
     }
 
     public static func decoded(from data: Data?) -> AppSettings {

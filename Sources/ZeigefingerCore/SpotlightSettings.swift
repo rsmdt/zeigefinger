@@ -16,6 +16,15 @@ public struct SpotlightSettings: Codable, Equatable, Sendable {
     }
 
     public init() {}
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var decoded = SpotlightSettings()
+        decoded.radius = container.value(.radius, default: decoded.radius)
+        decoded.dim = container.value(.dim, default: decoded.dim)
+        decoded.softness = container.value(.softness, default: decoded.softness)
+        self = decoded
+    }
 }
 
 public struct SpotlightGeometry: Equatable, Sendable {

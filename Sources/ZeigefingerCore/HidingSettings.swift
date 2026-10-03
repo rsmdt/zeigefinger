@@ -11,10 +11,11 @@ public struct HidingSettings: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let defaults = HidingSettings()
-        hidesWhenInactive = (try? container.decodeIfPresent(Bool.self, forKey: .hidesWhenInactive)) ?? defaults.hidesWhenInactive
-        delay = ((try? container.decodeIfPresent(Double.self, forKey: .delay)) ?? defaults.delay).clamped(to: Self.delayRange)
-        hidesWhenTyping = (try? container.decodeIfPresent(Bool.self, forKey: .hidesWhenTyping)) ?? defaults.hidesWhenTyping
+        var decoded = HidingSettings()
+        decoded.hidesWhenInactive = container.value(.hidesWhenInactive, default: decoded.hidesWhenInactive)
+        decoded.delay = container.value(.delay, default: decoded.delay)
+        decoded.hidesWhenTyping = container.value(.hidesWhenTyping, default: decoded.hidesWhenTyping)
+        self = decoded
     }
 
     public func shouldHide(secondsSinceMovement: Double, isTyping: Bool) -> Bool {

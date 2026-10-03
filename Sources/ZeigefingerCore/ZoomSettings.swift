@@ -8,6 +8,13 @@ public struct ZoomSettings: Codable, Equatable, Sendable {
     }
 
     public init() {}
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        var decoded = ZoomSettings()
+        decoded.level = container.value(.level, default: decoded.level)
+        self = decoded
+    }
 }
 
 public enum ZoomGeometry {
