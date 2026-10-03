@@ -84,22 +84,8 @@ final class PointerTracker: NSObject, @unchecked Sendable {
 
     @MainActor private func installMonitors() {
         guard monitors.isEmpty else { return }
-        if let global = NSEvent.addGlobalMonitorForEvents(
-            matching: Self.movementEvents,
-            handler: { [weak self] _ in
-                MainActor.assumeIsolated { self?.pointerStartedMoving() }
-            })
-        {
-            monitors.append(global)
-        }
-        if let local = NSEvent.addLocalMonitorForEvents(
-            matching: Self.movementEvents,
-            handler: { [weak self] event in
-                MainActor.assumeIsolated { self?.pointerStartedMoving() }
-                return event
-            })
-        {
-            monitors.append(local)
+        monitors = NSEvent.addMonitors(matching: Self.movementEvents) { [weak self] _ in
+            self?.pointerStartedMoving()
         }
     }
 
@@ -219,13 +205,12 @@ final class PointerTracker: NSObject, @unchecked Sendable {
                 }
             }
         }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        if rendersPointer {
-            render(location)
+        let zoomSettling = CATransaction.withoutActions {
+            if rendersPointer {
+                render(location)
+            }
+            return renderZoom(location)
         }
-        let zoomSettling = renderZoom(location)
-        CATransaction.commit()
         if moved || zoomSettling {
             stillFrames = 0
         } else {

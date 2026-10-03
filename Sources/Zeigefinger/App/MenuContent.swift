@@ -3,7 +3,7 @@ import ZeigefingerCore
 
 struct MenuContent: View {
     @Bindable var store: SettingsStore
-    let status: SystemStatus
+    @Bindable var status: SystemStatus
 
     var body: some View {
         let _ = status.shortcutRevision
@@ -13,7 +13,7 @@ struct MenuContent: View {
             FeatureProblemMenuItems(feature: feature, status: status)
         }
         Divider()
-        Toggle("Start at Login", isOn: Binding(get: { status.startsAtLogin }, set: { status.setStartsAtLogin($0) }))
+        Toggle("Start at Login", isOn: $status.startsAtLogin)
         SettingsLink {
             Text("Settings…")
         }

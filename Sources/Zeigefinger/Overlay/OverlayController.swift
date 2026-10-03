@@ -11,6 +11,7 @@ final class OverlayController {
     private var screenObserver: (any NSObjectProtocol)?
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
+    private var settingsObservation: Task<Void, Never>?
 
     init(store: SettingsStore, status: SystemStatus) {
         self.store = store
@@ -43,10 +44,11 @@ final class OverlayController {
     }
 
     private func observeSettings() {
-        withObservationTracking {
-            applySettings(store.settings)
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.observeSettings() }
+        let store = store
+        settingsObservation = Task { [weak self] in
+            for await settings in Observations({ store.settings }) {
+                self?.applySettings(settings)
+            }
         }
     }
 

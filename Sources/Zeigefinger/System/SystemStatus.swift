@@ -9,14 +9,22 @@ final class SystemStatus {
     var camera = Permissions.cameraState
     var screenRecording = Permissions.screenRecordingState
     var shortcutRevision = 0
-    var startsAtLogin = LoginItem.isEnabled
+    private(set) var isLoginItemEnabled = LoginItem.isEnabled
     var problems: [Feature: String] = [:]
 
     func refresh() {
         cameras = CameraSession.availableCameras()
         camera = Permissions.cameraState
         screenRecording = Permissions.screenRecordingState
-        startsAtLogin = LoginItem.isEnabled
+        isLoginItemEnabled = LoginItem.isEnabled
+    }
+
+    var startsAtLogin: Bool {
+        get { isLoginItemEnabled }
+        set {
+            LoginItem.setEnabled(newValue)
+            isLoginItemEnabled = LoginItem.isEnabled
+        }
     }
 
     func state(of permission: Permission) -> PermissionState {
@@ -46,8 +54,4 @@ final class SystemStatus {
         return checkScreenRecording()
     }
 
-    func setStartsAtLogin(_ enabled: Bool) {
-        LoginItem.setEnabled(enabled)
-        startsAtLogin = LoginItem.isEnabled
-    }
 }

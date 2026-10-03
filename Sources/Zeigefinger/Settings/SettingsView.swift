@@ -6,7 +6,7 @@ import ZeigefingerCore
 
 struct SettingsView: View {
     @Bindable var store: SettingsStore
-    let status: SystemStatus
+    @Bindable var status: SystemStatus
     @Bindable var navigation: SettingsNavigation
 
     var body: some View {
@@ -79,18 +79,13 @@ struct SettingsView: View {
                 }
                 .toggleStyle(.switch)
                 Group {
-                    LabeledContent {
-                        HStack {
-                            Slider(value: $store.settings.hiding.delay, in: HidingSettings.delayRange, step: 1)
-                                .frame(width: 180)
-                            Text(store.settings.hiding.delay.formatted(.number.precision(.fractionLength(0))) + " s")
-                                .monospacedDigit()
-                                .frame(width: 44, alignment: .trailing)
-                        }
-                    } label: {
-                        Text("After")
-                            .padding(.leading, 20)
-                    }
+                    SliderRow(
+                        "After",
+                        value: $store.settings.hiding.delay,
+                        in: HidingSettings.delayRange,
+                        step: 1,
+                        isIndented: true
+                    ) { $0.formatted(.number.precision(.fractionLength(0))) + " s" }
                     Toggle(isOn: hidesWhenTyping) {
                         Text("Hide instantly when typing")
                         Text("The highlight disappears as soon as you start typing.")
@@ -150,14 +145,8 @@ struct SettingsView: View {
                 FeatureProblemRow(feature: .zoom, status: status)
             }
             ResettableSection("Magnification", reset: { store.reset(.zoomMagnification) }) {
-                LabeledContent("Level") {
-                    HStack {
-                        Slider(value: $store.settings.zoom.level, in: ZoomSettings.levelRange, step: 0.25)
-                            .frame(width: 180)
-                        Text(store.settings.zoom.level.formatted(.number.precision(.fractionLength(2))) + "×")
-                            .monospacedDigit()
-                            .frame(width: 44, alignment: .trailing)
-                    }
+                SliderRow("Level", value: $store.settings.zoom.level, in: ZoomSettings.levelRange, step: 0.25) {
+                    $0.formatted(.number.precision(.fractionLength(2))) + "×"
                 }
             }
         }
@@ -199,7 +188,7 @@ struct SettingsView: View {
     private var generalPane: some View {
         Form {
             Section {
-                Toggle(isOn: Binding(get: { status.startsAtLogin }, set: { status.setStartsAtLogin($0) })) {
+                Toggle(isOn: $status.startsAtLogin) {
                     Text("Start at login")
                     Text("Opens \(AppInfo.name) in the menu bar when you log in.")
                 }

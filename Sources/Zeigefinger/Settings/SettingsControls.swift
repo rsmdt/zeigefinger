@@ -78,20 +78,56 @@ struct ResettableHeader: View {
 }
 
 struct SliderRow: View {
+    private static let sliderWidth: CGFloat = 220
+    private static let valueWidth: CGFloat = 44
+    private static let indentWidth: CGFloat = 20
+
     let title: String
     @Binding var value: Double
     let range: ClosedRange<Double>
+    let step: Double?
+    let format: ((Double) -> String)?
+    let isIndented: Bool
 
-    init(_ title: String, value: Binding<Double>, in range: ClosedRange<Double>) {
+    init(
+        _ title: String,
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        step: Double? = nil,
+        isIndented: Bool = false,
+        format: ((Double) -> String)? = nil
+    ) {
         self.title = title
         _value = value
         self.range = range
+        self.step = step
+        self.isIndented = isIndented
+        self.format = format
     }
 
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
+            HStack {
+                slider
+                    .frame(width: Self.sliderWidth)
+                if let format {
+                    Text(format(value))
+                        .monospacedDigit()
+                        .frame(width: Self.valueWidth, alignment: .trailing)
+                }
+            }
+        } label: {
+            Text(title)
+                .padding(.leading, isIndented ? Self.indentWidth : 0)
+        }
+    }
+
+    @ViewBuilder
+    private var slider: some View {
+        if let step {
+            Slider(value: $value, in: range, step: step)
+        } else {
             Slider(value: $value, in: range)
-                .frame(width: 220)
         }
     }
 }

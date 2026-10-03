@@ -28,10 +28,9 @@ private final class VideoPreviewView: NSView {
 
     var isMirrored = false {
         didSet {
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            mirrorLayer.sublayerTransform = isMirrored ? CATransform3DMakeScale(-1, 1, 1) : CATransform3DIdentity
-            CATransaction.commit()
+            CATransaction.withoutActions {
+                mirrorLayer.sublayerTransform = isMirrored ? CATransform3DMakeScale(-1, 1, 1) : CATransform3DIdentity
+            }
         }
     }
 
@@ -41,16 +40,15 @@ private final class VideoPreviewView: NSView {
     }
 
     func refreshPreviewGeometry() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
-        mirrorLayer.contentsScale = scale
-        previewLayer.contentsScale = scale
-        mirrorLayer.frame = bounds
-        previewLayer.frame = mirrorLayer.bounds
-        previewLayer.setNeedsLayout()
-        previewLayer.layoutIfNeeded()
-        CATransaction.commit()
+        CATransaction.withoutActions {
+            let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
+            mirrorLayer.contentsScale = scale
+            previewLayer.contentsScale = scale
+            mirrorLayer.frame = bounds
+            previewLayer.frame = mirrorLayer.bounds
+            previewLayer.setNeedsLayout()
+            previewLayer.layoutIfNeeded()
+        }
     }
 
     required init?(coder: NSCoder) {

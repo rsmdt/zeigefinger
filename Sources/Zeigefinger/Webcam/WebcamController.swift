@@ -10,6 +10,7 @@ final class WebcamController {
     private let bubbleView: WebcamBubbleView
     private var appliedWebcam: WebcamSettings?
     private var isShowing = false
+    private var settingsObservation: Task<Void, Never>?
     private var screenObserver: (any NSObjectProtocol)?
 
     init(store: SettingsStore, status: SystemStatus) {
@@ -29,10 +30,11 @@ final class WebcamController {
     }
 
     private func observeSettings() {
-        withObservationTracking {
-            apply(enabled: store.settings.webcamEnabled, webcam: store.settings.webcam)
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.observeSettings() }
+        let store = store
+        settingsObservation = Task { [weak self] in
+            for await settings in Observations({ store.settings }) {
+                self?.apply(enabled: settings.webcamEnabled, webcam: settings.webcam)
+            }
         }
     }
 

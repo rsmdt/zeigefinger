@@ -33,10 +33,9 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
     @MainActor func stop() async {
         try? await stream?.stopCapture()
         stream = nil
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer.contents = nil
-        CATransaction.commit()
+        CATransaction.withoutActions {
+            layer.contents = nil
+        }
     }
 
     func stream(_ stream: SCStream, didStopWithError error: any Error) {
@@ -52,10 +51,9 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
             let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
             let surface = CVPixelBufferGetIOSurface(pixelBuffer)?.takeUnretainedValue()
         else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer.contents = surface
-        CATransaction.commit()
+        CATransaction.withoutActions {
+            layer.contents = surface
+        }
     }
 }
 

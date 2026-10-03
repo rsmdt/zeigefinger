@@ -38,12 +38,11 @@ final class OverlayView: NSView {
     }
 
     func apply(_ settings: AppSettings, spotlightGeometry: SpotlightGeometry) {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        highlightLayer.apply(settings.highlight)
-        spotlightLayer.apply(settings.spotlight, geometry: spotlightGeometry)
-        spotlightLayer.isHidden = !settings.spotlightEnabled
-        zoomLayer.isHidden = !settings.zoomEnabled
-        CATransaction.commit()
+        CATransaction.withoutActions {
+            highlightLayer.apply(settings.highlight)
+            spotlightLayer.apply(settings.spotlight, geometry: spotlightGeometry)
+            spotlightLayer.isHidden = !settings.spotlightEnabled
+            zoomLayer.isHidden = !settings.zoomEnabled
+        }
     }
 }
