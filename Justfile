@@ -24,6 +24,7 @@ app: build
 [doc("Build and launch Zeigefinger.app")]
 run: app
     pkill -x {{app_name}} || true
+    while pgrep -x {{app_name}} >/dev/null; do sleep 0.1; done
     open {{app}}
 
 [doc("Run unit tests")]
@@ -43,7 +44,7 @@ check: lint
     swift test -Xswiftc -warnings-as-errors
 
 [doc("Verify the code signature of Zeigefinger.app")]
-verify:
+verify: app
     codesign --verify --strict --verbose=2 {{app}}
 
 [doc("Launch the built app briefly and check that it stays up and idle")]
@@ -74,14 +75,16 @@ dev-cert:
     fi
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
+    pass="$(openssl rand -hex 16)"
+    export pass
     openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN={{dev_identity}}" \
         -addext "basicConstraints=critical,CA:false" \
         -addext "keyUsage=critical,digitalSignature" \
         -addext "extendedKeyUsage=critical,codeSigning" \
         -keyout "$tmp/key.pem" -out "$tmp/cert.pem"
     openssl pkcs12 -export -legacy -inkey "$tmp/key.pem" -in "$tmp/cert.pem" \
-        -name "{{dev_identity}}" -out "$tmp/identity.p12" -passout pass:zeigefinger
-    security import "$tmp/identity.p12" -k login.keychain-db -P zeigefinger -T /usr/bin/codesign
+        -name "{{dev_identity}}" -out "$tmp/identity.p12" -passout env:pass
+    security import "$tmp/identity.p12" -k login.keychain-db -P "$pass" -T /usr/bin/codesign -x
 
 [doc("Reset all granted permissions for Zeigefinger")]
 reset:
