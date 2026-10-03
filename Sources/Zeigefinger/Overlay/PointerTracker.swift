@@ -40,7 +40,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     private var needsRender = false
     private var activeIndex: Int?
     private var lastLocation: CGPoint?
-    private var zoomFocus: [CGPoint?] = []
+    private var zoomFollower = ZoomFollower()
     private var stillFrames = 0
     private var isAwake = false
     private var lastMovementTime = CACurrentMediaTime()
@@ -117,7 +117,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         targetSet.displayLinks.forEach { $0.invalidate() }
         next.displayLinks.forEach { $0.add(to: .current, forMode: .default) }
         targetSet = next
-        zoomFocus = Array(repeating: nil, count: next.targets.count)
+        zoomFollower.reset()
         setFaded(isFaded)
         renderNow()
     }
@@ -257,12 +257,13 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     private func renderZoom(_ location: CGPoint) -> Bool {
         guard let level = options.zoomLevel, let index = activeIndex else { return false }
         let target = targetSet.targets[index]
-        let screenSize = target.screenFrame.size
-        let goal = DisplayCoordinates.localPoint(location, in: target.screenFrame)
-        let focus = zoomFocus[index].map { ZoomGeometry.smoothed(from: $0, toward: goal) } ?? goal
-        zoomFocus[index] = focus
-        let source = ZoomGeometry.sourceRect(focus: focus, screenSize: screenSize, level: level)
-        target.zoomLayer.contentsRect = ZoomGeometry.unitRect(source, in: screenSize)
-        return focus != goal
+        let step = zoomFollower.step(
+            goal: DisplayCoordinates.localPoint(location, in: target.screenFrame),
+            display: index,
+            screenSize: target.screenFrame.size,
+            level: level
+        )
+        target.zoomLayer.contentsRect = step.contentsRect
+        return step.isSettling
     }
 }
