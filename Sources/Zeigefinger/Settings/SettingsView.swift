@@ -227,7 +227,7 @@ struct SettingsView: View {
             }
             Section {
                 LabeledContent {
-                    Button("Reset All Settings…", action: confirmResetAll)
+                    Button("Reset All Settings…") { navigation.isConfirmingResetAll = true }
                 } label: {
                     Text("Reset all settings")
                     Text(
@@ -236,19 +236,14 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    private func confirmResetAll() {
-        let alert = NSAlert()
-        alert.messageText = "Reset all settings?"
-        alert.informativeText =
-            "Every setting and shortcut returns to its default. Start at login and permissions stay as they are."
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: "Reset")
-        alert.addButton(withTitle: "Cancel")
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        store.resetAll()
-        Hotkeys.resetToDefaults()
+        .confirmationDialog("Reset all settings?", isPresented: $navigation.isConfirmingResetAll) {
+            Button("Reset", role: .destructive) {
+                store.resetAll()
+                Hotkeys.resetToDefaults()
+            }
+        } message: {
+            Text("Every setting and shortcut returns to its default. Start at login and permissions stay as they are.")
+        }
     }
 
     private var hidesWhenTyping: Binding<Bool> {

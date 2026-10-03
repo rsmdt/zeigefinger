@@ -50,7 +50,11 @@ enum Permissions {
         let relauncher = Process()
         relauncher.executableURL = URL(fileURLWithPath: "/bin/sh")
         relauncher.arguments = ["-c", "sleep 0.5; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
-        try? relauncher.run()
+        do {
+            try relauncher.run()
+        } catch {
+            return
+        }
         NSApp.terminate(nil)
     }
 }

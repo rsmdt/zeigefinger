@@ -53,4 +53,5 @@ extension Feature {
 @Observable
 final class SettingsNavigation {
     var section: SettingsSection? = .general
+    var isConfirmingResetAll = false
 }
