@@ -1,12 +1,5 @@
 import CoreGraphics
 
-public enum BubbleCorner: Sendable, CaseIterable {
-    case topLeft
-    case topRight
-    case bottomLeft
-    case bottomRight
-}
-
 public struct BubblePlacement: Codable, Equatable, Sendable {
     public static let defaultPlacement = BubblePlacement(displayID: nil, relativeX: 1, relativeY: 0)
 
@@ -29,15 +22,6 @@ public struct BubblePlacement: Codable, Equatable, Sendable {
         )
     }
 
-    public var nearestCorner: BubbleCorner {
-        switch (relativeX >= 0.5, relativeY >= 0.5) {
-        case (false, true): .topLeft
-        case (true, true): .topRight
-        case (false, false): .bottomLeft
-        case (true, false): .bottomRight
-        }
-    }
-
     public func resolved(availableDisplayIDs: [UInt32], mainDisplayID: UInt32) -> BubblePlacement {
         if let displayID, availableDisplayIDs.contains(displayID) {
             return self
@@ -45,11 +29,10 @@ public struct BubblePlacement: Codable, Equatable, Sendable {
         if displayID == nil {
             return BubblePlacement(displayID: mainDisplayID, relativeX: relativeX, relativeY: relativeY)
         }
-        let corner = nearestCorner
         return BubblePlacement(
             displayID: mainDisplayID,
-            relativeX: corner == .topLeft || corner == .bottomLeft ? 0 : 1,
-            relativeY: corner == .bottomLeft || corner == .bottomRight ? 0 : 1
+            relativeX: relativeX >= 0.5 ? 1 : 0,
+            relativeY: relativeY >= 0.5 ? 1 : 0
         )
     }
 }

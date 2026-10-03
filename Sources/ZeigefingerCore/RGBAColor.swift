@@ -23,7 +23,7 @@ public struct RGBAColor: Codable, Equatable, Sendable {
         )
     }
 
-    public var hex: String {
+    var hex: String {
         let channels = [red, green, blue].map { Int(($0 * 255).rounded()).clamped(to: 0...255) }
         return "#" + channels.map { String(format: "%02X", $0) }.joined()
     }

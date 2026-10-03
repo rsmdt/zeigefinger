@@ -8,7 +8,6 @@ private let size = CGSize(width: 200, height: 200)
 @Test func defaultPlacementIsBottomRight() {
     let origin = BubbleLayout.origin(for: .defaultPlacement, size: size, in: visible)
     #expect(origin == CGPoint(x: 1000 - 24 - 200, y: 24))
-    #expect(BubblePlacement.defaultPlacement.nearestCorner == .bottomRight)
 }
 
 @Test func snapsToNearbyEdges() {
