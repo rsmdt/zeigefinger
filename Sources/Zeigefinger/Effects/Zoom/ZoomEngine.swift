@@ -26,8 +26,13 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
         configuration.queueDepth = 4
         let stream = SCStream(filter: filter, configuration: configuration, delegate: self)
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
+        do {
+            try await stream.startCapture()
+        } catch {
+            try? stream.removeStreamOutput(self, type: .screen)
+            throw error
+        }
         self.stream = stream
-        try await stream.startCapture()
     }
 
     @MainActor func stop() async {
@@ -61,10 +66,13 @@ final class ZoomStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked S
 final class ZoomEngine {
     private var streams: [ZoomStream] = []
     private var startTask: Task<Void, Never>?
+    private var generation = 0
     private(set) var isRunning = false
 
     func start(screens: [NSScreen], layers: [CALayer], onFailure: @escaping @MainActor (any Error) -> Void) {
         stop()
+        generation += 1
+        let currentGeneration = generation
         isRunning = true
         let ownBundleID = Bundle.main.bundleIdentifier
         let targets = zip(screens, layers).map { (displayID: $0.displayID, scale: $0.backingScaleFactor, layer: $1) }
@@ -79,7 +87,8 @@ final class ZoomEngine {
                         continue
                     }
                     let stream = ZoomStream(layer: target.layer) { [weak self] error in
-                        self?.stop()
+                        guard let self, generation == currentGeneration else { return }
+                        stop()
                         onFailure(error)
                     }
                     try await stream.start(display: display, excluding: ownApps, scale: target.scale)
@@ -101,6 +110,7 @@ final class ZoomEngine {
 
     func stop() {
         guard startTask != nil || !streams.isEmpty else { return }
+        generation += 1
         startTask?.cancel()
         startTask = nil
         isRunning = false
