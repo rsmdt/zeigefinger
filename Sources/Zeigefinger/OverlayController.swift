@@ -11,6 +11,7 @@ final class OverlayController {
     private var screens: [NSScreen] = []
     private var screenObserver: NSObjectProtocol?
     private var clickMonitor: ClickMonitor?
+    private var appliedPointerOptions: PointerTracker.Options?
 
     init(store: SettingsStore, status: SystemStatus) {
         self.store = store
@@ -56,7 +57,15 @@ final class OverlayController {
             entry.view.apply(settings, spotlightGeometry: spotlightGeometry)
         }
         updateZoom(enabled: settings.zoomEnabled)
-        configurePointerTracker()
+        let pointerOptions = PointerTracker.Options(
+            showsHighlight: settings.highlightEnabled,
+            showsSpotlight: settings.spotlightEnabled,
+            zoomLevel: settings.zoomEnabled ? settings.zoom.level : nil,
+            hiding: settings.hiding
+        )
+        guard pointerOptions != appliedPointerOptions else { return }
+        appliedPointerOptions = pointerOptions
+        pointerTracker.update(pointerOptions)
     }
 
     private func updateZoom(enabled: Bool, restart: Bool = false) {
@@ -86,23 +95,6 @@ final class OverlayController {
         store.settings.zoomEnabled = false
     }
 
-    private func configurePointerTracker() {
-        pointerTracker.configure(
-            targets: zip(screens, panels).map { screen, entry in
-                PointerTracker.Target(
-                    screenFrame: screen.frame,
-                    highlightLayer: entry.view.highlightLayer,
-                    followingLayers: [entry.view.spotlightLayer],
-                    zoomLayer: entry.view.zoomLayer,
-                    fadingLayer: entry.view.highlightFadeLayer
-                )
-            },
-            screens: screens,
-            showsHighlight: store.settings.highlightEnabled,
-            zoomLevel: store.settings.zoomEnabled ? store.settings.zoom.level : nil,
-            hiding: store.settings.hiding
-        )
-    }
 
     private func rebuildPanels() {
         for entry in panels {
@@ -116,6 +108,18 @@ final class OverlayController {
             panel.orderFrontRegardless()
             return (panel, view)
         }
+        pointerTracker.setTargets(
+            zip(screens, panels).map { screen, entry in
+                PointerTracker.Target(
+                    screenFrame: screen.frame,
+                    highlightLayer: entry.view.highlightLayer,
+                    spotlightLayer: entry.view.spotlightLayer,
+                    zoomLayer: entry.view.zoomLayer,
+                    fadingLayer: entry.view.highlightFadeLayer
+                )
+            },
+            screens: screens
+        )
         applySettings(store.settings)
         updateZoom(enabled: store.settings.zoomEnabled, restart: true)
     }

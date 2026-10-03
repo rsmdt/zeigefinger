@@ -6,17 +6,21 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     struct Target {
         let screenFrame: CGRect
         let highlightLayer: CALayer
-        let followingLayers: [CALayer]
+        let spotlightLayer: CALayer
         let zoomLayer: CALayer
         let fadingLayer: CALayer
     }
 
-    private struct Configuration {
-        var targets: [Target] = []
-        var displayLinks: [CADisplayLink] = []
+    struct Options: Equatable {
         var showsHighlight = false
+        var showsSpotlight = false
         var zoomLevel: Double?
         var hiding = HidingSettings()
+    }
+
+    private struct TargetSet {
+        var targets: [Target] = []
+        var displayLinks: [CADisplayLink] = []
     }
 
     private static let movementEvents: NSEvent.EventTypeMask = [
@@ -27,10 +31,13 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     private static let fadeDuration: CFTimeInterval = 0.3
 
     private let lock = NSLock()
-    private var pendingConfiguration: Configuration?
+    private var pendingTargets: TargetSet?
+    private var pendingOptions: Options?
     private let renderThread: Thread
 
-    private var configuration = Configuration()
+    private var targetSet = TargetSet()
+    private var options = Options()
+    private var needsRender = false
     private var activeIndex: Int?
     private var lastLocation: CGPoint?
     private var zoomFocus: [CGPoint?] = []
@@ -56,28 +63,23 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         installMonitors()
     }
 
-    @MainActor func configure(
-        targets: [Target],
-        screens: [NSScreen],
-        showsHighlight: Bool,
-        zoomLevel: Double?,
-        hiding: HidingSettings
-    ) {
+    @MainActor func setTargets(_ targets: [Target], screens: [NSScreen]) {
         let displayLinks = screens.map { screen in
             let link = screen.displayLink(target: self, selector: #selector(tick))
             link.isPaused = true
             return link
         }
-        lock.withLock {
-            pendingConfiguration = Configuration(
-                targets: targets,
-                displayLinks: displayLinks,
-                showsHighlight: showsHighlight,
-                zoomLevel: zoomLevel,
-                hiding: hiding
-            )
+        let superseded = lock.withLock {
+            defer { pendingTargets = TargetSet(targets: targets, displayLinks: displayLinks) }
+            return pendingTargets
         }
-        perform(#selector(applyPendingConfiguration), on: renderThread, with: nil, waitUntilDone: false)
+        superseded?.displayLinks.forEach { $0.invalidate() }
+        perform(#selector(applyPendingTargets), on: renderThread, with: nil, waitUntilDone: false)
+    }
+
+    @MainActor func update(_ options: Options) {
+        lock.withLock { pendingOptions = options }
+        perform(#selector(applyPendingOptions), on: renderThread, with: nil, waitUntilDone: false)
     }
 
     @MainActor private func installMonitors() {
@@ -104,14 +106,29 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         perform(#selector(wake), on: renderThread, with: nil, waitUntilDone: false)
     }
 
-    @objc private func applyPendingConfiguration() {
-        guard let next = lock.withLock({ pendingConfiguration.take() }) else { return }
-        configuration.displayLinks.forEach { $0.invalidate() }
+    @objc private func applyPendingTargets() {
+        guard let next = lock.withLock({ pendingTargets.take() }) else { return }
+        targetSet.displayLinks.forEach { $0.invalidate() }
         next.displayLinks.forEach { $0.add(to: .current, forMode: .default) }
-        configuration = next
+        targetSet = next
         zoomFocus = Array(repeating: nil, count: next.targets.count)
-        setFaded(false)
+        setFaded(isFaded)
+        renderNow()
+    }
+
+    @objc private func applyPendingOptions() {
+        guard let next = lock.withLock({ pendingOptions.take() }) else { return }
+        options = next
+        stopHidingTimer()
+        if isFaded && !next.hiding.hidesWhenInactive {
+            setFaded(false)
+        }
+        renderNow()
+    }
+
+    private func renderNow() {
         isAwake = false
+        needsRender = true
         wake()
     }
 
@@ -121,19 +138,18 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         stopHidingTimer()
         stillFrames = 0
         activeIndex = nil
-        lastLocation = nil
         tick()
     }
 
     private func sleep() {
         isAwake = false
-        configuration.displayLinks.forEach { $0.isPaused = true }
+        targetSet.displayLinks.forEach { $0.isPaused = true }
         DispatchQueue.main.async { [weak self] in self?.installMonitors() }
         startHidingTimer()
     }
 
     private func startHidingTimer() {
-        guard configuration.hiding.hidesWhenInactive, !isFaded, hidingTimer == nil else { return }
+        guard options.hiding.hidesWhenInactive, !isFaded, hidingTimer == nil else { return }
         let timer = Timer(timeInterval: Self.hidingCheckInterval, repeats: true) { [weak self] _ in
             self?.checkHiding()
         }
@@ -148,7 +164,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
 
     private func checkHiding() {
         let secondsSinceMovement = CACurrentMediaTime() - lastMovementTime
-        let shouldHide = configuration.hiding.shouldHide(
+        let shouldHide = options.hiding.shouldHide(
             secondsSinceMovement: secondsSinceMovement,
             isTyping: HidingSettings.isTyping(
                 secondsSinceKeyPress: KeyboardActivity.secondsSinceKeyPress,
@@ -169,7 +185,7 @@ final class PointerTracker: NSObject, @unchecked Sendable {
         } else {
             CATransaction.setDisableActions(true)
         }
-        for target in configuration.targets {
+        for target in targetSet.targets {
             target.fadingLayer.opacity = faded ? 0 : 1
         }
         CATransaction.commit()
@@ -182,20 +198,24 @@ final class PointerTracker: NSObject, @unchecked Sendable {
             lastLocation = location
             lastMovementTime = CACurrentMediaTime()
             if isFaded { setFaded(false) }
+        }
+        let rendersPointer = moved || needsRender || activeIndex == nil
+        needsRender = false
+        if rendersPointer {
             let index = DisplayCoordinates.indexOfScreen(
                 containing: location,
-                frames: configuration.targets.map(\.screenFrame)
+                frames: targetSet.targets.map(\.screenFrame)
             )
             if index != activeIndex {
                 activeIndex = index
-                for (linkIndex, link) in configuration.displayLinks.enumerated() {
+                for (linkIndex, link) in targetSet.displayLinks.enumerated() {
                     link.isPaused = linkIndex != index
                 }
             }
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        if moved {
+        if rendersPointer {
             render(location)
         }
         let zoomSettling = renderZoom(location)
@@ -209,24 +229,24 @@ final class PointerTracker: NSObject, @unchecked Sendable {
     }
 
     private func render(_ location: CGPoint) {
-        for (index, target) in configuration.targets.enumerated() {
+        for (index, target) in targetSet.targets.enumerated() {
             let localPoint = DisplayCoordinates.localPoint(location, in: target.screenFrame)
-            let showsHighlight = configuration.showsHighlight && index == activeIndex
+            let showsHighlight = options.showsHighlight && index == activeIndex
             if target.highlightLayer.isHidden == showsHighlight {
                 target.highlightLayer.isHidden = !showsHighlight
             }
             if showsHighlight {
                 target.highlightLayer.position = localPoint
             }
-            for layer in target.followingLayers where !layer.isHidden {
-                layer.position = localPoint
+            if options.showsSpotlight {
+                target.spotlightLayer.position = localPoint
             }
         }
     }
 
     private func renderZoom(_ location: CGPoint) -> Bool {
-        guard let level = configuration.zoomLevel, let index = activeIndex else { return false }
-        let target = configuration.targets[index]
+        guard let level = options.zoomLevel, let index = activeIndex else { return false }
+        let target = targetSet.targets[index]
         let screenSize = target.screenFrame.size
         let goal = DisplayCoordinates.localPoint(location, in: target.screenFrame)
         let focus = zoomFocus[index].map { ZoomGeometry.smoothed(from: $0, toward: goal) } ?? goal
