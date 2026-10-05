@@ -73,6 +73,11 @@ import Testing
     #expect(decodeSettings(#"{"zoom":{"lensEffect":"plain","level":3}}"#).zoom.level == 3)
 }
 
+@Test func removedMagnifyingGlassLoadsAsFisheye() {
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"magnifyingGlass","level":3}}"#).zoom.lensEffect == .fisheye)
+    #expect(decodeSettings(#"{"zoom":{"lensEffect":"magnifyingGlass","level":3}}"#).zoom.level == 3)
+}
+
 @Test func lensEffectsAreListedLoupeFirst() {
-    #expect(LensEffect.allCases == [.loupe, .magnifyingGlass, .fisheye])
+    #expect(LensEffect.allCases == [.loupe, .fisheye])
 }

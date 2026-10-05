@@ -63,8 +63,8 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 - Two modes: the whole screen (default) or a lens at the cursor, chosen with a "Use lens for zoom"
   toggle in Settings; the lens options are nested under it and disabled while it is off
 - Lens: circle or rounded square, 120–480 pt, glass rim and a soft shadow, with an effect that only
-  changes the magnification: Loupe (flat; default), Magnifying glass (gentle bulge) or Fisheye
-  (strong bulge); no glare overlays
+  changes the magnification: Loupe (flat; default) or Fisheye (gentle bulge);
+  no glare overlays
 - Full screen: smoothly follows the cursor; the zoomed area is clamped to the screen edges
 - Cursor highlight is drawn on top of the zoomed image
 - Toggled by a global shortcut; screen capture runs only while zoom is active

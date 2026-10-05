@@ -5,9 +5,8 @@ import Testing
     #expect(LensEffect.loupe.bulge == 0)
 }
 
-@Test func fisheyeBulgesMoreThanTheMagnifyingGlass() {
-    #expect(LensEffect.magnifyingGlass.bulge > 0)
-    #expect(LensEffect.fisheye.bulge > LensEffect.magnifyingGlass.bulge)
+@Test func fisheyeBulgesGently() {
+    #expect(LensEffect.fisheye.bulge == 0.35)
 }
 
 @Test func bulgeStaysInUnitRange() {
