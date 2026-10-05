@@ -104,7 +104,8 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 
 ## D14 — Bundle ID
 
-- **Decision:** `com.r16t.zeigefinger`.
+- **Decision:** `com.r16t.zeigefinger` for development and the Mac App Store; `com.r16t.Zeigefinger-setapp`
+  for Setapp, which requires the `-setapp` suffix (D21).
 
 ## D15 — mise + just for tooling and commands
 
@@ -169,7 +170,7 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 ## D21 — Setapp build as a variant of the one codebase
 
 - **Decision:** The Setapp build adds the Setapp Framework (SwiftPM package `MacPaw/Setapp-framework`),
-  the bundle ID `com.r16t.zeigefinger-setapp` and Setapp's public key `setappPublicKey.pem` in the app's
+  the bundle ID `com.r16t.Zeigefinger-setapp` and Setapp's public key `setappPublicKey.pem` in the app's
   resources. It is a universal binary (arm64 + x86_64), signed with Developer ID and notarized. It has
   no licensing, trial, in-app purchase or updater of its own; Setapp provides them. Development builds
   keep `com.r16t.zeigefinger` and leave the framework out, so Camera and Screen Recording grants (D11)

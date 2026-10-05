@@ -13,7 +13,7 @@ for the reasons behind the stack.
 | 3 — Webcam bubble | done |
 | 4 — Zoom | done (zoom anchors on the cursor, so the point under it stays fixed) |
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
-| 6 — Release on Setapp | not started (6a needs nothing; 6b–6d need a Developer ID certificate and the Setapp public key) |
+| 6 — Release on Setapp | in progress (6a done: `just app` builds universal; 6b–6d need a Developer ID certificate and the Setapp public key) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
 
 ## Stack
@@ -54,7 +54,7 @@ Tests/ZeigefingerCoreTests/        one test file per Core file
 Resources/  Info.plist · Zeigefinger.entitlements
 mise.toml               project tools (just)
 Justfile
-  build                 swift build -c release
+  build                 swift build -c release --arch arm64 --arch x86_64 (universal)
   app                   build → assemble .build/Zeigefinger.app → sign (dev identity, else ad-hoc)
   dev-cert              create the self-signed "Zeigefinger Development" signing identity
   run                   app + launch
@@ -167,7 +167,7 @@ app's public key. Launch at login (`SMAppService`) is already opt-in, as Setapp 
   "accepted, source=Notarized Developer ID"
 
 #### 6c — Setapp variant
-- verify: the Setapp build's bundle ID is `com.r16t.zeigefinger-setapp`; dev builds keep `com.r16t.zeigefinger`
+- verify: the Setapp build's bundle ID is `com.r16t.Zeigefinger-setapp`; dev builds keep `com.r16t.zeigefinger`
 - verify: `Contents/Resources/setappPublicKey.pem` has the same checksum as the key from the Setapp account
 - verify: the Setapp build links the Setapp Framework and starts it at launch; dev builds don't link it
 - verify: no licensing, trial, in-app purchase or updater code in the build

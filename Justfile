@@ -2,21 +2,22 @@ app_name := "Zeigefinger"
 bundle_id := "com.r16t.zeigefinger"
 app := ".build/" + app_name + ".app"
 dev_identity := "Zeigefinger Development"
+release_flags := "-c release --arch arm64 --arch x86_64"
 
 [private]
 default:
     @just --list
 
-[doc("Build the release executable")]
+[doc("Build the universal (arm64 + x86_64) release executable")]
 build:
-    swift build -c release
+    swift build {{release_flags}}
 
 [doc("Assemble and sign Zeigefinger.app (development identity if present, else ad-hoc)")]
 app: build
     rm -rf {{app}}
     mkdir -p {{app}}/Contents/MacOS {{app}}/Contents/Resources
-    cp "$(swift build -c release --show-bin-path)/{{app_name}}" {{app}}/Contents/MacOS/
-    cp -R "$(swift build -c release --show-bin-path)"/*.bundle {{app}}/Contents/Resources/
+    cp "$(swift build {{release_flags}} --show-bin-path)/{{app_name}}" {{app}}/Contents/MacOS/
+    cp -R "$(swift build {{release_flags}} --show-bin-path)"/*.bundle {{app}}/Contents/Resources/
     cp Resources/Info.plist {{app}}/Contents/
     rm -rf .build/icon
     mkdir -p .build/icon
