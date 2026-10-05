@@ -27,7 +27,8 @@ Everything runs locally: no analytics, no tracking, and nothing you show or do l
 
 ## Permissions
 
-Permissions are only requested when you first turn on the feature that needs them.
+On first launch, a short onboarding walks through the features and ends with the permissions, so you
+can allow them in one place; Show Onboarding in the menu brings it back. Otherwise they are requested when you first turn on the feature that needs them.
 
 | Feature | Permission |
 |---|---|

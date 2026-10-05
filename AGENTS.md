@@ -20,7 +20,8 @@ on top of the screen, so any full-screen share or recording includes them. Nothi
 - Draw with Core Animation layers; overlays and the webcam bubble are AppKit `NSPanel`s.
 - No data collection or sharing: no analytics, tracking or uploads. The only allowed network access is
   license activation and update checks, without sending user data (D18).
-- Request a permission only when the feature that needs it is enabled.
+- Request a permission only when the feature that needs it is enabled, or when the user clicks Allow
+  in the onboarding (D20).
 - Work phase by phase. A phase is done only when all its verify checks in `docs/PLAN.md` pass;
   then update the status there.
 - Don't decide open questions in `docs/REQUIREMENTS.md` yourself; ask.

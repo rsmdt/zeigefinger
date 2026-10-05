@@ -14,6 +14,7 @@ for the reasons behind the stack.
 | 4 — Zoom | done (zoom anchors on the cursor, so the point under it stays fixed) |
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
 | 6 — Release | deferred |
+| 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
 
 ## Stack
 
@@ -44,6 +45,7 @@ Sources/Zeigefinger/               SwiftUI + AppKit, one folder per area
   Settings/   settings store, window, sidebar sections, reusable controls
   System/     permissions, system status, login item, keyboard activity
   Shortcuts/  global shortcut registration, SwiftUI bridge
+  Onboarding/ first-launch window: feature pages and permissions page
   Overlay/    overlay panels, view, pointer tracker (render thread)
   Effects/    Highlight/ · Ripple/ · Spotlight/ · Zoom/
   Webcam/     controller, bubble panel and view, camera session
@@ -60,6 +62,7 @@ Justfile
   verify                codesign --verify --strict
   zip                   app → .build/Zeigefinger.zip
   reset                 tccutil reset for com.r16t.zeigefinger
+  reset-onboarding      show the onboarding again on the next launch
   release               (later) Developer ID sign → notarize → staple → DMG
 .github/workflows/ci.yml  macos-26 runner: test → zip → verify → upload artifact
 ```
@@ -150,6 +153,17 @@ Launch at login (`SMAppService`) is already done, as "Start at Login" in the men
   and check that `codesign -dvv` shows `Timestamp=` (notarization rejects signatures without one;
   dev builds stay without it, since `--timestamp` is invalid for ad-hoc signing)
 - verify: hardened runtime on and no `get-task-allow` entitlement in the notarized build
+
+### Phase 7 — Onboarding (F8)
+First-launch window: welcome, one page per feature with a live animated demo and its read-only shortcut,
+permissions page with Allow buttons.
+
+- verify: unit tests for the page order and the demo motion (pointer path, clicks, webcam drag and snap)
+- verify: the window appears on first launch and not after the permissions page was reached
+  (`just reset-onboarding` to retest)
+- verify: no permission prompt until Allow is clicked; Screen Recording leads to Relaunch, which
+  does not show the onboarding again
+- verify: Show Onboarding in the menu reopens the window on the welcome page
 
 ## Development notes
 

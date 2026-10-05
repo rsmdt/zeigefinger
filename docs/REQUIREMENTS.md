@@ -88,15 +88,20 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 ### F7 — Menu bar & Settings
 
-- Menu-bar menu with quick toggles for each feature, Settings…, Quit
+- Menu-bar menu with quick toggles for each feature, Show Onboarding, Settings…, Quit
 - Settings window with Liquid Glass styling and live preview of changes
 - Settings persist across relaunches
 - Settings window is hidden from screen capture where macOS allows it
 
-### F8 — Permissions onboarding
+### F8 — Onboarding & permissions
 
+- On the very first launch, an onboarding window introduces each feature with a looping animated demo
+  (drawn live in the user's current colors and shapes) and its shortcut, shown read-only like in
+  Settings, and ends with a permissions page; Show Onboarding in the menu opens it again anytime
+- The permissions page shows Camera and Screen Recording with an Allow button each, so both can be
+  granted in one place; nothing is requested until the user clicks Allow
 - Shows the status of each permission (Camera, Screen Recording)
-- Requests a permission only when the feature that needs it is first enabled
+- Otherwise requests a permission only when the feature that needs it is first enabled
 - Features without permission needs (highlight, spotlight, click feedback) work immediately
 
 ## Permission matrix
@@ -113,7 +118,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 - Overlays and the webcam bubble appear in any full-screen capture made through macOS,
   verified with `screencapture` and a QuickTime screen recording
 - CPU usage below 2% while moving the cursor with highlight enabled
-- No permission prompts for features the user has not enabled
+- No permission prompts for features the user has not enabled, except when asked for in the onboarding
 - No data collection or sharing; network access only for license activation and update checks
 
 ## Success criteria
@@ -133,7 +138,8 @@ notarization, DMG, auto-updates, final icon) is not part of this definition.
 5. **Every feature works from the keyboard** — a global shortcut per feature that works from any app;
    settings survive a restart.
 6. **Permissions only when needed** — highlight, spotlight and ripple need none; the Camera prompt
-   appears only when the webcam is turned on; the Screen Recording prompt only when zoom is turned on.
+   appears only when the webcam is turned on, the Screen Recording prompt only when zoom is turned on,
+   or either one when the user clicks its Allow button in the onboarding.
 7. **Light and private** — under 2% CPU while the cursor moves; no data collection or sharing.
 8. **Builds without an Xcode project** — `just app` produces a signed `Zeigefinger.app` that runs on
    macOS 26+, and `swift test` passes.

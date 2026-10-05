@@ -98,3 +98,7 @@ dev-cert:
 [doc("Reset all granted permissions for Zeigefinger")]
 reset:
     tccutil reset All {{bundle_id}}
+
+[doc("Show the onboarding again on the next launch")]
+reset-onboarding:
+    defaults delete {{bundle_id}} onboardingCompleted || true

@@ -147,3 +147,14 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   the app useful against the $3–5 highlight-only apps.
 - **Open:** sales channel (Mac App Store, Setapp, own website), trial length and price
   (competitors: $14.99 one-time); nothing is built yet.
+
+## D20 — First-launch onboarding with an opt-in permissions page
+
+- **Decision:** The first launch opens an onboarding window: a welcome page, one page per feature with
+  its shortcut, and a permissions page with an Allow button for Camera and Screen Recording. It is shown
+  once; the flag is a separate `UserDefaults` key (`onboardingCompleted`), set when the permissions page
+  is reached, so Reset All Settings and the relaunch after Screen Recording don't show it again.
+  `just reset-onboarding` clears it.
+- **Why:** The product owner wants new users guided through the features and able to grant every
+  permission in one place. Prompts still appear only after an explicit click, never automatically.
+- **Previously:** Permissions were requested only when the feature that needs them was first enabled.

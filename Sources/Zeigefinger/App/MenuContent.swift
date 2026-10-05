@@ -5,6 +5,7 @@ import ZeigefingerCore
 struct MenuContent: View {
     @Bindable var store: SettingsStore
     @Bindable var status: SystemStatus
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         ForEach(Feature.allCases, id: \.self) { feature in
@@ -14,6 +15,10 @@ struct MenuContent: View {
         }
         Divider()
         Toggle("Start at Login", isOn: $status.startsAtLogin)
+        Button("Show Onboarding") {
+            NSApp.activate()
+            openWindow(id: Onboarding.windowID)
+        }
         SettingsLink {
             Text("Settings…")
         }

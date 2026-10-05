@@ -16,5 +16,11 @@ struct ZeigefingerApp: App {
             SettingsView(
                 store: appDelegate.store, status: appDelegate.status, navigation: appDelegate.settingsNavigation)
         }
+        Window("Welcome to \(AppInfo.name)", id: Onboarding.windowID) {
+            OnboardingView(status: appDelegate.status, store: appDelegate.store)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(Onboarding.isCompleted ? .suppressed : .presented)
+        .restorationBehavior(.disabled)
     }
 }
