@@ -61,6 +61,7 @@ Justfile
   test                  swift test
   verify                codesign --verify --strict
   zip                   app → .build/Zeigefinger.zip
+  dmg                   app → .build/Zeigefinger.dmg (drag to Applications)
   reset                 tccutil reset for com.r16t.zeigefinger
   reset-onboarding      show the onboarding again on the next launch
   release               (later) Developer ID sign → notarize → staple → DMG

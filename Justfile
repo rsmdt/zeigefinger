@@ -74,6 +74,17 @@ smoke: app
 zip: app
     ditto -c -k --keepParent {{app}} .build/{{app_name}}.zip
 
+[doc("Package Zeigefinger.app into a drag-to-Applications disk image")]
+dmg: app
+    #!/usr/bin/env bash
+    set -euo pipefail
+    staging="$(mktemp -d)"
+    trap 'rm -rf "$staging"' EXIT
+    ditto {{app}} "$staging/{{app_name}}.app"
+    ln -s /Applications "$staging/Applications"
+    rm -f .build/{{app_name}}.dmg
+    hdiutil create -volname {{app_name}} -srcfolder "$staging" -fs HFS+ -format UDZO .build/{{app_name}}.dmg
+
 [doc("Create a self-signed code-signing identity so permissions survive rebuilds")]
 dev-cert:
     #!/usr/bin/env bash
