@@ -71,11 +71,14 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   is available, so only the source document is committed and the build stays reproducible.
 - **Previously:** A `.icns` placeholder, because the Command Line Tools have no `actool`.
 
-## D10 — Direct download, no sandbox
+## D10 — Setapp first, Mac App Store later, no sandbox for now
 
-- **Decision:** Distribute as a notarized DMG with Developer ID signing, hardened runtime, no App Sandbox.
-- **Why:** No App Store plans. Without the sandbox, global input monitoring and screen capture are unrestricted.
-- **Later:** Sparkle 2 for updates.
+- **Decision:** Distribute through Setapp as a notarized, Developer ID-signed universal app with
+  hardened runtime and no App Sandbox (D21). The Mac App Store follows later and will need the sandbox
+  and StoreKit then. No direct sales from a website.
+- **Why:** Setapp needs the same Developer ID + notarization as a direct download, but not the sandbox,
+  and it handles payment, licensing and updates.
+- **Previously:** Direct download as a notarized DMG, with Sparkle 2 for updates.
 
 ## D11 — Self-signed development identity, ad-hoc fallback
 
@@ -130,14 +133,16 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Now:** Both workarounds are gone with Xcode's toolchain. Existing `@Observable` models for view
   state (`SettingsNavigation`, `SystemStatus`) stay; new UI may use `@State` where it fits.
 
-## D18 — No data sharing instead of no networking
+## D18 — Zeigefinger collects nothing; screen and camera never leave the Mac
 
-- **Decision:** Zeigefinger collects and shares no data: no analytics, tracking or uploads. Network
-  access is allowed only for license activation when a key is entered and for update checks, and
-  neither sends user data.
-- **Why:** "Offline" was meant as a privacy promise. Selling outside the App Store needs license
-  activation and updates, which share nothing about the user.
-- **Previously:** No networking of any kind.
+- **Decision:** Zeigefinger itself collects no data: no analytics, tracking or uploads. Screen, camera
+  and settings never leave the Mac. The only data sent is what the distribution store requires: the
+  Setapp Framework's usage reporting, which Setapp uses to share its revenue (D21). User-facing text
+  says "nothing you show leaves your Mac".
+- **Why:** "Offline" was meant as a privacy promise about what the user shows. A store that pays per
+  use needs to know that the app was used, but never what was on screen.
+- **Previously:** Network access only for license activation and update checks; before that, no
+  networking of any kind.
 
 ## D19 — Full-featured trial, then a free core
 
@@ -145,8 +150,10 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   Ripple stay free; Spotlight, Zoom Screen and Webcam Bubble need a one-time purchase.
 - **Why:** Presenters need to test every feature in a real call before paying, and the free core keeps
   the app useful against the $3–5 highlight-only apps.
-- **Open:** sales channel (Mac App Store, Setapp, own website), trial length and price
-  (competitors: $14.99 one-time); nothing is built yet.
+- **Applies to:** the Mac App Store version (later), with StoreKit. On Setapp every feature is
+  included, since Setapp doesn't allow paid features, trials or licensing (D21).
+- **Open:** trial length and price for the Mac App Store (competitors: $14.99 one-time); nothing is
+  built yet.
 
 ## D20 — First-launch onboarding with an opt-in permissions page
 
@@ -158,3 +165,15 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Why:** The product owner wants new users guided through the features and able to grant every
   permission in one place. Prompts still appear only after an explicit click, never automatically.
 - **Previously:** Permissions were requested only when the feature that needs them was first enabled.
+
+## D21 — Setapp build as a variant of the one codebase
+
+- **Decision:** The Setapp build adds the Setapp Framework (SwiftPM package `MacPaw/Setapp-framework`),
+  the bundle ID `com.r16t.zeigefinger-setapp` and Setapp's public key `setappPublicKey.pem` in the app's
+  resources. It is a universal binary (arm64 + x86_64), signed with Developer ID and notarized. It has
+  no licensing, trial, in-app purchase or updater of its own; Setapp provides them. Development builds
+  keep `com.r16t.zeigefinger` and leave the framework out, so Camera and Screen Recording grants (D11)
+  and the Mac App Store build later are unaffected. The variant is meant to be switched by a SwiftPM
+  build trait; Phase 6 verifies that this works without an Xcode project (D7).
+- **Why:** Setapp's requirements: Developer ID + notarization, universal binary, `-setapp` bundle ID,
+  public key, framework, and no paid features, licensing or own updater.

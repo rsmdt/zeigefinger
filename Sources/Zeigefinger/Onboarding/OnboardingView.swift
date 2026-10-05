@@ -110,7 +110,7 @@ private struct WelcomePage: View {
                 text:
                     "\(AppInfo.name) makes screen shares and recordings easier to follow. It draws on top of your screen, so any full-screen share or recording shows its effects."
             )
-            Label("Everything runs on your Mac. Nothing you show or do leaves it.", systemImage: "lock.fill")
+            Label("Everything runs on your Mac. Nothing you show leaves it.", systemImage: "lock.fill")
                 .foregroundStyle(.secondary)
         }
     }

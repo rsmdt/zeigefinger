@@ -13,7 +13,7 @@ for the reasons behind the stack.
 | 3 — Webcam bubble | done |
 | 4 — Zoom | done (zoom anchors on the cursor, so the point under it stays fixed) |
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
-| 6 — Release | deferred |
+| 6 — Release on Setapp | not started (6a needs nothing; 6b–6d need a Developer ID certificate and the Setapp public key) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
 
 ## Stack
@@ -64,7 +64,8 @@ Justfile
   dmg                   app → .build/Zeigefinger.dmg (drag to Applications)
   reset                 tccutil reset for com.r16t.zeigefinger
   reset-onboarding      show the onboarding again on the next launch
-  release               (later) Developer ID sign → notarize → staple → DMG
+  release               (Phase 6) universal Setapp build → Developer ID sign → notarize → staple → zip
+  verify-setapp         (Phase 6) check the release against every Phase 6 requirement
 .github/workflows/ci.yml  macos-26 runner: test → zip → verify → upload artifact
 ```
 
@@ -145,15 +146,39 @@ highlight on top, stream only while active.
 - verify: shortcuts work while another app is focused
 - verify: settings persist across relaunch
 
-### Phase 6 — Release (deferred)
-Developer ID signing, notarization, DMG, Sparkle 2 updates.
-Launch at login (`SMAppService`) is already done, as "Start at Login" in the menu.
+### Phase 6 — Release on Setapp (D10, D21)
+Prerequisites from the owner: Apple Developer Program membership with a "Developer ID Application"
+certificate, notarization credentials stored for `notarytool`, and a Setapp developer account with the
+app's public key. Launch at login (`SMAppService`) is already opt-in, as Setapp asks.
+`just verify-setapp` runs every automatic check below against the finished app and fails on any miss.
 
+#### 6a — Universal build
+- verify: `lipo -archs` on the app's executable shows `x86_64 arm64`
+- verify: `just check` passes
+
+#### 6b — Developer ID signing and notarization
+- verify: `security find-identity -v -p codesigning` lists the "Developer ID Application" identity
 - verify: the release signature has a secure timestamp: sign with
   `codesign --force --options runtime --timestamp --entitlements … --sign "Developer ID Application: …"`
   and check that `codesign -dvv` shows `Timestamp=` (notarization rejects signatures without one;
   dev builds stay without it, since `--timestamp` is invalid for ad-hoc signing)
 - verify: hardened runtime on and no `get-task-allow` entitlement in the notarized build
+- verify: `xcrun stapler validate` passes and `spctl -a -vv` reports
+  "accepted, source=Notarized Developer ID"
+
+#### 6c — Setapp variant
+- verify: the Setapp build's bundle ID is `com.r16t.zeigefinger-setapp`; dev builds keep `com.r16t.zeigefinger`
+- verify: `Contents/Resources/setappPublicKey.pem` has the same checksum as the key from the Setapp account
+- verify: the Setapp build links the Setapp Framework and starts it at launch; dev builds don't link it
+- verify: no licensing, trial, in-app purchase or updater code in the build
+- verify: `just test`, `just smoke` and CI still pass (smoke runs the dev build if the framework's
+  "Setapp not installed" dialog blocks it)
+
+#### 6d — Setapp client test and submission
+- verify: with the Setapp client signed in, the app starts and is ready with no prompts
+- verify: signed out, Setapp's sign-in appears and the app works afterwards
+- verify: without the Setapp client, the framework's information dialog appears
+- verify: submitted for Setapp review and approved
 
 ### Phase 7 — Onboarding (F8)
 First-launch window: welcome, one page per feature with a live animated demo and its read-only shortcut,

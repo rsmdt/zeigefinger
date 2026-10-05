@@ -14,13 +14,13 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 ## Non-goals
 
 - No streaming, recording, uploading, analytics or tracking. Screen, camera and settings never leave
-  the Mac; the only network access is license activation and update checks (D18).
+  the Mac; the only data sent is the store's required usage reporting (Setapp, D18).
 - No annotation / drawing tools.
 - No integration with specific sharing apps.
 - Overlays are not visible when the user shares a single window or app instead of the whole screen;
   this is how macOS window capture works.
 - No Windows or Linux support.
-- No Mac App Store distribution (for now).
+- No Mac App Store distribution for now (later, D10); no direct sales from a website.
 
 ## Platform & distribution
 
@@ -29,7 +29,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 | Platform | macOS 26 (Tahoe) and newer |
 | Language / UI | Swift 6, SwiftUI + AppKit |
 | Build | Swift Package Manager + `just` recipes (tools via mise), Xcode as toolchain, no Xcode project |
-| Distribution | Direct download (DMG), not sandboxed, hardened runtime |
+| Distribution | Setapp (D10, D21): universal, Developer ID, notarized, not sandboxed, hardened runtime; Mac App Store later |
 | Signing (dev) | Self-signed "Zeigefinger Development" identity (`just dev-cert`), ad-hoc fallback; see D11 |
 | Signing (release) | Developer ID + notarization (deferred) |
 | Bundle ID | `com.r16t.zeigefinger` |
@@ -119,12 +119,12 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
   verified with `screencapture` and a QuickTime screen recording
 - CPU usage below 2% while moving the cursor with highlight enabled
 - No permission prompts for features the user has not enabled, except when asked for in the onboarding
-- No data collection or sharing; network access only for license activation and update checks
+- Zeigefinger collects no data; the only data sent is the store's required usage reporting (D18)
 
 ## Success criteria
 
 The implementation is successful when all of these hold. Release work (Developer ID signing,
-notarization, DMG, auto-updates, final icon) is not part of this definition.
+notarization, Setapp integration, final icon) is not part of this definition.
 
 1. **Visible in any full-screen capture** — overlays and the webcam bubble appear in any full-screen
    capture made through macOS (verified with `screencapture` and a QuickTime recording); no setup in
@@ -140,7 +140,7 @@ notarization, DMG, auto-updates, final icon) is not part of this definition.
 6. **Permissions only when needed** — highlight, spotlight and ripple need none; the Camera prompt
    appears only when the webcam is turned on, the Screen Recording prompt only when zoom is turned on,
    or either one when the user clicks its Allow button in the onboarding.
-7. **Light and private** — under 2% CPU while the cursor moves; no data collection or sharing.
+7. **Light and private** — under 2% CPU while the cursor moves; Zeigefinger collects no data, and nothing shown leaves the Mac.
 8. **Builds without an Xcode project** — `just app` produces a signed `Zeigefinger.app` that runs on
    macOS 26+, and `swift test` passes.
 
