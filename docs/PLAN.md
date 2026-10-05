@@ -149,7 +149,9 @@ highlight on top, stream only while active.
 ### Phase 6 — Release on Setapp (D10, D21)
 Prerequisites from the owner: Apple Developer Program membership with a "Developer ID Application"
 certificate, notarization credentials stored for `notarytool`, and a Setapp developer account with the
-app's public key. Launch at login (`SMAppService`) is already opt-in, as Setapp asks.
+app's public key. For the listing and submission, the owner also provides a privacy policy URL,
+description, screenshots, support contact and release notes per version.
+Launch at login (`SMAppService`) is already opt-in, as Setapp asks.
 `just verify-setapp` runs every automatic check below against the finished app and fails on any miss.
 
 #### 6a — Universal build
@@ -165,20 +167,36 @@ app's public key. Launch at login (`SMAppService`) is already opt-in, as Setapp 
 - verify: hardened runtime on and no `get-task-allow` entitlement in the notarized build
 - verify: `xcrun stapler validate` passes and `spctl -a -vv` reports
   "accepted, source=Notarized Developer ID"
+- verify: each release has a higher build number (`CFBundleVersion`) than the last, since Setapp
+  delivers updates by version; Info.plist no longer hard-codes it
 
 #### 6c — Setapp variant
 - verify: the Setapp build's bundle ID is `com.r16t.Zeigefinger-setapp`; dev builds keep `com.r16t.zeigefinger`
 - verify: `Contents/Resources/setappPublicKey.pem` has the same checksum as the key from the Setapp account
-- verify: the Setapp build links the Setapp Framework and starts it at launch; dev builds don't link it
+- verify: the Setapp build links the Setapp Framework and starts it at launch; dev builds don't link it.
+  Setapp documents start-up code only for iOS, so confirm from the framework's own API whether macOS
+  needs a start call
+- verify: the framework's SwiftPM package (binary target plus resource bundle) builds with `just`,
+  without an Xcode project (D7), and a build trait switches the variant; otherwise fall back to a
+  separate executable target
+- verify: `lipo -archs` still shows `x86_64 arm64` with the framework linked
 - verify: no licensing, trial, in-app purchase or updater code in the build
 - verify: `just test`, `just smoke` and CI still pass (smoke runs the dev build if the framework's
   "Setapp not installed" dialog blocks it)
 
-#### 6d — Setapp client test and submission
-- verify: with the Setapp client signed in, the app starts and is ready with no prompts
-- verify: signed out, Setapp's sign-in appears and the app works afterwards
-- verify: without the Setapp client, the framework's information dialog appears
-- verify: submitted for Setapp review and approved
+#### 6d — Setapp client test
+Quit the dev build first: both copies would draw overlays and show a webcam bubble, and they compete
+for the same global shortcuts. The Setapp build is a separate app to macOS, so it starts with default
+settings and shortcuts, shows the onboarding, and needs Camera and Screen Recording granted again.
+
+- verify: before the Setapp client is installed, the framework tells the user the app needs Setapp
+- verify: with the client installed and signed out, Setapp's sign-in appears and the app works afterwards
+- verify: signed in, the app starts and is ready with no prompts
+- verify: all five features work, with no licensing, trial or update prompts from the app
+- verify: while the app runs and every feature is used, its only network connections go to Setapp
+- verify: onboarding, permission prompts and Start at Login behave as in the dev build
+
+Then the owner submits the build for Setapp review.
 
 ### Phase 7 — Onboarding (F8)
 First-launch window: welcome, one page per feature with a live animated demo and its read-only shortcut,
