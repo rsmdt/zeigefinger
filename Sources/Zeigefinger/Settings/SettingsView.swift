@@ -146,14 +146,12 @@ struct SettingsView: View {
                 FeatureProblemRow(feature: .zoom, status: status)
             }
             ResettableSection("Magnification", reset: { store.reset(.zoomMagnification) }) {
-                Picker("Mode", selection: $store.settings.zoom.mode) {
-                    Text("Lens").tag(ZoomMode.lens)
-                    Text("Full screen").tag(ZoomMode.fullScreen)
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
                 SliderRow("Level", value: $store.settings.zoom.level, in: ZoomSettings.levelRange, step: 0.25) {
                     $0.formatted(.number.precision(.fractionLength(2))) + "×"
+                }
+                Toggle(isOn: $store.settings.zoom.usesLens) {
+                    Text("Use lens for zoom")
+                    Text("Magnifies only a lens at the pointer instead of the whole screen.")
                 }
                 Group {
                     Picker("Lens effect", selection: $store.settings.zoom.lensEffect) {
@@ -167,7 +165,8 @@ struct SettingsView: View {
                     }
                     SliderRow("Lens size", value: $store.settings.zoom.lensSize, in: ZoomSettings.lensSizeRange)
                 }
-                .disabled(store.settings.zoom.mode != .lens)
+                .padding(.leading, 20)
+                .disabled(!store.settings.zoom.usesLens)
             }
         }
     }

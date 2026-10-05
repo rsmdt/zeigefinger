@@ -15,7 +15,7 @@ public struct ZoomSettings: Codable, Equatable, Sendable {
     public var level: Double = 2 {
         didSet { level = level.clamped(to: Self.levelRange) }
     }
-    public var mode: ZoomMode = .lens
+    public var mode: ZoomMode = .fullScreen
     public var lensShape: LensShape = .circle
     public var lensEffect: LensEffect = .loupe
     public var lensSize: Double = 240 {
@@ -33,6 +33,11 @@ public struct ZoomSettings: Codable, Equatable, Sendable {
         decoded.lensEffect = container.value(.lensEffect, default: decoded.lensEffect)
         decoded.lensSize = container.value(.lensSize, default: decoded.lensSize)
         self = decoded
+    }
+
+    public var usesLens: Bool {
+        get { mode == .lens }
+        set { mode = newValue ? .lens : .fullScreen }
     }
 
     public var lensCornerRadius: Double {

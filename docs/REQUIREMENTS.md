@@ -60,7 +60,8 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 ### F4 — Zoom
 
 - Magnifies the area around the cursor, 1.5× to 4×
-- Two modes: a lens at the cursor (default) or the whole screen
+- Two modes: the whole screen (default) or a lens at the cursor, chosen with a "Use lens for zoom"
+  toggle in Settings; the lens options are nested under it and disabled while it is off
 - Lens: circle or rounded square, 120–480 pt, glass rim and a soft shadow, with an effect that only
   changes the magnification: Loupe (flat; default), Magnifying glass (gentle bulge) or Fisheye
   (strong bulge); no glare overlays

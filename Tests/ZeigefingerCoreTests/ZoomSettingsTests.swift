@@ -16,11 +16,20 @@ import Testing
     #expect(decodeSettings(#"{"zoom":{"level":0.5}}"#).zoom.level == 1.5)
 }
 
-@Test func lensIsTheDefaultZoomMode() {
+@Test func fullScreenIsTheDefaultZoomMode() {
     let zoom = ZoomSettings()
-    #expect(zoom.mode == .lens)
+    #expect(zoom.mode == .fullScreen)
+    #expect(!zoom.usesLens)
     #expect(zoom.lensShape == .circle)
     #expect(zoom.lensSize == 240)
+}
+
+@Test func usesLensSwitchesBetweenLensAndFullScreen() {
+    var zoom = ZoomSettings()
+    zoom.usesLens = true
+    #expect(zoom.mode == .lens)
+    zoom.usesLens = false
+    #expect(zoom.mode == .fullScreen)
 }
 
 @Test func lensSizeIsClamped() {
@@ -42,13 +51,13 @@ import Testing
 @Test func savedZoomWithoutLensFieldsKeepsLevel() {
     let zoom = decodeSettings(#"{"zoom":{"level":3}}"#).zoom
     #expect(zoom.level == 3)
-    #expect(zoom.mode == .lens)
+    #expect(zoom.mode == .fullScreen)
     #expect(zoom.lensSize == 240)
 }
 
 @Test func lensSettingsRoundTripAndClampOnDecode() {
-    let zoom = decodeSettings(#"{"zoom":{"mode":"fullScreen","lensShape":"roundedSquare","lensSize":999}}"#).zoom
-    #expect(zoom.mode == .fullScreen)
+    let zoom = decodeSettings(#"{"zoom":{"mode":"lens","lensShape":"roundedSquare","lensSize":999}}"#).zoom
+    #expect(zoom.mode == .lens)
     #expect(zoom.lensShape == .roundedSquare)
     #expect(zoom.lensSize == ZoomSettings.lensSizeRange.upperBound)
 }
