@@ -178,3 +178,14 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   build trait; Phase 6 verifies that this works without an Xcode project (D7).
 - **Why:** Setapp's requirements: Developer ID + notarization, universal binary, `-setapp` bundle ID,
   public key, framework, and no paid features, licensing or own updater.
+
+## D22 — Versions come from git tags
+
+- **Decision:** Releases are tagged `vMAJOR.MINOR.PATCH` (semantic versioning, numbers only, as macOS
+  and the stores expect). `just app` writes the latest tag's version into `CFBundleShortVersionString`
+  and the commit count into `CFBundleVersion`; Info.plist holds neither. `just tag X.Y.Z` creates the
+  tag and refuses anything that isn't a higher `MAJOR.MINOR.PATCH`. CI checks out the full history so
+  its builds see the tags.
+- **Why:** One source of truth for the version, and a build number that always increases, which Setapp
+  and the Mac App Store need to deliver updates.
+- **Previously:** Version and build number hard-coded in Info.plist (`1.0.0`, build `1`).

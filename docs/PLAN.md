@@ -62,6 +62,8 @@ Justfile
   verify                codesign --verify --strict
   zip                   app → .build/Zeigefinger.zip
   dmg                   app → .build/Zeigefinger.dmg (drag to Applications)
+  version               print the version and build number the next build gets
+  tag X.Y.Z             tag a release; must be a higher MAJOR.MINOR.PATCH (D22)
   reset                 tccutil reset for com.r16t.zeigefinger
   reset-onboarding      show the onboarding again on the next launch
   release               (Phase 6) universal Setapp build → Developer ID sign → notarize → staple → zip
@@ -168,7 +170,7 @@ Launch at login (`SMAppService`) is already opt-in, as Setapp asks.
 - verify: `xcrun stapler validate` passes and `spctl -a -vv` reports
   "accepted, source=Notarized Developer ID"
 - verify: each release has a higher build number (`CFBundleVersion`) than the last, since Setapp
-  delivers updates by version; Info.plist no longer hard-codes it
+  delivers updates by version (D22: the commit count, so this holds for releases from `main`)
 
 #### 6c — Setapp variant
 - verify: the Setapp build's bundle ID is `com.r16t.Zeigefinger-setapp`; dev builds keep `com.r16t.zeigefinger`

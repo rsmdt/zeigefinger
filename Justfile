@@ -3,6 +3,8 @@ bundle_id := "com.r16t.zeigefinger"
 app := ".build/" + app_name + ".app"
 dev_identity := "Zeigefinger Development"
 release_flags := "-c release --arch arm64 --arch x86_64"
+version := `(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || echo v0.0.0) | sed 's/^v//'`
+build_number := `git rev-list --count HEAD 2>/dev/null || echo 0`
 
 [private]
 default:
@@ -19,6 +21,8 @@ app: build
     cp "$(swift build {{release_flags}} --show-bin-path)/{{app_name}}" {{app}}/Contents/MacOS/
     cp -R "$(swift build {{release_flags}} --show-bin-path)"/*.bundle {{app}}/Contents/Resources/
     cp Resources/Info.plist {{app}}/Contents/
+    plutil -replace CFBundleShortVersionString -string {{version}} {{app}}/Contents/Info.plist
+    plutil -replace CFBundleVersion -string {{build_number}} {{app}}/Contents/Info.plist
     rm -rf .build/icon
     mkdir -p .build/icon
     xcrun actool Resources/AppIcon.icon --compile .build/icon --platform macosx \
@@ -106,6 +110,30 @@ dev-cert:
     openssl pkcs12 -export -legacy -inkey "$tmp/key.pem" -in "$tmp/cert.pem" \
         -name "{{dev_identity}}" -out "$tmp/identity.p12" -passout env:pass
     security import "$tmp/identity.p12" -k login.keychain-db -P "$pass" -T /usr/bin/codesign -x
+
+[doc("Print the app version and build number that the next build gets")]
+version:
+    @echo "{{version}} ({{build_number}})"
+
+[doc("Tag the current commit as release vX.Y.Z; it must be higher than the last release")]
+tag new_version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ ! "{{new_version}}" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+        echo "Not a release version (MAJOR.MINOR.PATCH): {{new_version}}" >&2
+        exit 1
+    fi
+    if ! git diff --quiet || ! git diff --cached --quiet; then
+        echo "Commit your changes before tagging" >&2
+        exit 1
+    fi
+    last="{{version}}"
+    if [[ "$last" == "{{new_version}}" || "$(printf '%s\n%s\n' "$last" "{{new_version}}" | sort -V | tail -1)" != "{{new_version}}" ]]; then
+        echo "{{new_version}} must be higher than the last release $last" >&2
+        exit 1
+    fi
+    git tag -a "v{{new_version}}" -m "{{app_name}} {{new_version}}"
+    echo "Tagged v{{new_version}}"
 
 [doc("Reset all granted permissions for Zeigefinger")]
 reset:
