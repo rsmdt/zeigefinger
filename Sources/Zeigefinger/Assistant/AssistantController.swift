@@ -19,6 +19,11 @@ final class AssistantController {
     }
     private(set) var connectedAssistants: [String] = []
     private(set) var isWorking = false
+    private(set) var pointer: AssistantPointer?
+    private let clickWaiter = ClickWaiter()
+    private static let clickTimeoutRange = 1.0...120.0
+    private static let defaultClickTimeout = 30.0
+    private static let pointMarkerSize: CGFloat = 24
     private var activity = AssistantActivity()
     private var workEnd: Task<Void, Never>?
 
@@ -33,6 +38,9 @@ final class AssistantController {
     func disconnect(_ name: String) {
         if let index = connectedAssistants.firstIndex(of: name) {
             connectedAssistants.remove(at: index)
+        }
+        if connectedAssistants.isEmpty {
+            pointer = nil
         }
     }
 
@@ -68,6 +76,11 @@ final class AssistantController {
         case .readUI: return await readUI(arguments)
         case .find: return await find(arguments)
         case .screenshot: return await screenshot(arguments)
+        case .point: return await point(arguments)
+        case .waitForClick: return await waitForClick(arguments)
+        case .clear:
+            pointer = nil
+            return text("Cleared the assistant pointer.")
         case nil: return failure("Unknown tool: \(toolName)")
         }
     }
@@ -100,6 +113,19 @@ final class AssistantController {
         let maxCharacters = arguments.number("max_chars").map(Int.init) ?? Self.defaultMaxCharacters
         let filter = arguments.string("filter").flatMap(UITreeFilter.init) ?? .interactive
         let registry = registry
+        if let x = arguments.number("x"), let y = arguments.number("y") {
+            let point = CGPoint(x: x, y: y)
+            let found = await Task.detached {
+                (
+                    AccessibilityReader.element(at: point, registry: registry),
+                    AccessibilityReader.owner(ofElementAt: point)
+                )
+            }.value
+            guard let element = found.0 else { return failure("No element at (\(Int(x)),\(Int(y))).") }
+            let owner =
+                found.1.flatMap { NSRunningApplication(processIdentifier: $0) }.map(describe) ?? "an unknown app"
+            return text("At (\(Int(x)),\(Int(y))) in \(owner):\n" + UITreeRenderer.line(for: element))
+        }
         if let ref = arguments.string("ref") {
             guard let handle = registry.handle(for: ref) else { return failure(unknownRef(ref)) }
             let tree = await Task.detached {
@@ -110,9 +136,11 @@ final class AssistantController {
         guard let app = runningApp(arguments.string("app")) else { return failure(unknownApp(arguments.string("app"))) }
         let processID = app.processIdentifier
         let windows = await Task.detached {
-            AccessibilityReader.windows(ofProcess: processID, depth: depth, registry: registry)
+            AccessibilityReader.roots(ofProcess: processID, depth: depth, registry: registry)
         }.value
-        guard !windows.isEmpty else { return text("\(describe(app)) has no open windows.") }
+        guard !windows.isEmpty else {
+            return text("\(describe(app)) has nothing to read: no windows, menu bar or other elements.")
+        }
         return text(
             describe(app) + ". Frames are (x,y w×h) in global top-left points.\n"
                 + UITreeRenderer.render(windows, filter: filter, maxCharacters: maxCharacters))
@@ -126,7 +154,7 @@ final class AssistantController {
         let registry = registry
         let depth = Self.defaultDepth
         let windows = await Task.detached {
-            AccessibilityReader.windows(ofProcess: processID, depth: depth, registry: registry)
+            AccessibilityReader.roots(ofProcess: processID, depth: depth, registry: registry)
         }.value
         let matches = UIElementSearch.find(query, in: windows)
         guard !matches.isEmpty else {
@@ -178,6 +206,69 @@ final class AssistantController {
         }
     }
 
+    private func point(_ arguments: [String: Value]?) async -> CallTool.Result {
+        let label = arguments.string("label")
+        let emphasis = arguments.string("emphasis").flatMap(AssistantEmphasis.init) ?? .highlight
+        let target: CGRect
+        let description: String
+        if let ref = arguments.string("ref") {
+            guard Permissions.hasAccessibility else { return failure(accessibilityMissing) }
+            guard let element = await currentElement(ref) else { return failure(unknownRef(ref)) }
+            guard let frame = element.frame, !element.isOffscreen else {
+                return failure(
+                    "\(UITreeRenderer.line(for: element)) isn't visible. Ask the user to scroll it into view, then read_ui again."
+                )
+            }
+            target = frame
+            description = UITreeRenderer.line(for: element)
+        } else if let x = arguments.number("x"), let y = arguments.number("y") {
+            let size = Self.pointMarkerSize
+            target = CGRect(x: x - size / 2, y: y - size / 2, width: size, height: size)
+            description = "(\(Int(x)),\(Int(y)))"
+        } else {
+            return failure("point needs a ref, or x and y.")
+        }
+        let pointer = AssistantPointer(target: target, label: label, emphasis: emphasis)
+        guard let display = AssistantContext.current.displays.first(where: { $0.rect.contains(pointer.tip) }) else {
+            return failure("\(description) isn't on any display. context lists the displays.")
+        }
+        self.pointer = pointer
+        return text("Pointing at \(description) on display \(display.id).")
+    }
+
+    private func waitForClick(_ arguments: [String: Value]?) async -> CallTool.Result {
+        guard Permissions.hasAccessibility else { return failure(accessibilityMissing) }
+        let seconds = min(
+            max(arguments.number("timeout") ?? Self.defaultClickTimeout, Self.clickTimeoutRange.lowerBound),
+            Self.clickTimeoutRange.upperBound)
+        var target: UIElement?
+        if let ref = arguments.string("ref") {
+            guard let element = await currentElement(ref) else { return failure(unknownRef(ref)) }
+            target = element
+        }
+        let targetFrame = target?.frame ?? pointer?.target
+        guard let click = await clickWaiter.nextClick(within: seconds) else {
+            return text("No click within \(Int(seconds)) s.")
+        }
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
+        let location = DisplayCoordinates.topLeftPoint(click.location, primaryHeight: primaryHeight)
+        let registry = registry
+        let clicked = await Task.detached { AccessibilityReader.element(at: location, registry: registry) }.value
+        var report =
+            "The user \(click.button == .left ? "left" : "right")-clicked at (\(Int(location.x)),\(Int(location.y)))"
+        if let clicked { report += " on \(UITreeRenderer.line(for: clicked))" }
+        report += "."
+        if let targetFrame {
+            report += targetFrame.contains(location) ? " That hit the target." : " That missed the target."
+        }
+        return text(report)
+    }
+
+    private func currentElement(_ ref: String) async -> UIElement? {
+        guard let handle = registry.handle(for: ref) else { return nil }
+        return await Task.detached { AccessibilityReader.current(handle, ref: ref) }.value
+    }
+
     private func runningApp(_ argument: String?) -> NSRunningApplication? {
         guard let argument, !argument.isEmpty else { return NSWorkspace.shared.frontmostApplication }
         let apps = NSWorkspace.shared.runningApplications.sorted { first, _ in first.activationPolicy == .regular }
@@ -209,7 +300,7 @@ final class AssistantController {
         let alert = NSAlert()
         alert.messageText = "Allow “\(assistant)” to use \(AppInfo.name)?"
         alert.informativeText =
-            "It can read the controls of your apps and take screenshots while assistant mode is on. You can change this anytime in Settings → Assistant."
+            "It can read the controls of your apps, take screenshots, point at things on screen and see where you click while assistant mode is on. You can change this anytime in Settings → Assistant."
         alert.addButton(withTitle: "Allow")
         alert.addButton(withTitle: "Don’t Allow")
         return alert.runModal() == .alertFirstButtonReturn

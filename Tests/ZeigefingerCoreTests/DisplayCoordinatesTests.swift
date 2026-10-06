@@ -38,3 +38,22 @@ private let externalLeft = CGRect(x: -1920, y: -300, width: 1920, height: 1080)
     #expect(
         DisplayCoordinates.topLeftFrame(below, primaryHeight: 982) == CGRect(x: -500, y: 982, width: 1600, height: 900))
 }
+
+@Test func appKitPointsFlipToTopLeft() {
+    #expect(DisplayCoordinates.topLeftPoint(CGPoint(x: 100, y: 900), primaryHeight: 982) == CGPoint(x: 100, y: 82))
+    #expect(DisplayCoordinates.topLeftPoint(CGPoint(x: 300, y: 1500), primaryHeight: 982) == CGPoint(x: 300, y: -518))
+}
+
+@Test func topLeftPointsMapIntoADisplaysLayer() {
+    let primary = CGRect(x: 0, y: 0, width: 1512, height: 982)
+    let above = CGRect(x: 200, y: -1080, width: 1920, height: 1080)
+    #expect(DisplayCoordinates.layerPoint(CGPoint(x: 10, y: 20), inDisplay: primary) == CGPoint(x: 10, y: 962))
+    #expect(DisplayCoordinates.layerPoint(CGPoint(x: 300, y: -1000), inDisplay: above) == CGPoint(x: 100, y: 1000))
+}
+
+@Test func layerRectsFlipWithinTheirDisplay() {
+    let above = CGRect(x: 200, y: -1080, width: 1920, height: 1080)
+    let rect = CGRect(x: 300, y: -1000, width: 100, height: 40)
+    #expect(
+        DisplayCoordinates.layerRect(rect, inDisplay: above) == CGRect(x: 100, y: 1000 - 40, width: 100, height: 40))
+}

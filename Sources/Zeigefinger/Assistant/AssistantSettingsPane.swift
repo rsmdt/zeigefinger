@@ -13,7 +13,7 @@ struct AssistantSettingsPane: View {
                 Toggle(isOn: $store.settings.assistantEnabled) {
                     Text("Enable assistant mode")
                     Text(
-                        "Lets AI assistants such as Claude Code read the controls of your apps and take screenshots. Each assistant asks for your approval first."
+                        "Lets AI assistants such as Claude Code read the controls of your apps, take screenshots, point at things on screen and see where you click. Each assistant asks for your approval first."
                     )
                 }
                 .toggleStyle(.switch)

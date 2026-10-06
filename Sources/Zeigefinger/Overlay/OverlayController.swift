@@ -14,6 +14,7 @@ final class OverlayController {
     private var appliedPointerOptions: PointerTracker.Options?
     private var settingsObservation: Task<Void, Never>?
     private var assistantObservation: Task<Void, Never>?
+    private var pointerObservation: Task<Void, Never>?
 
     init(store: SettingsStore, status: SystemStatus, assistant: AssistantController) {
         self.store = store
@@ -59,6 +60,20 @@ final class OverlayController {
             for await isWorking in Observations({ assistant.isWorking }) {
                 self?.showAssistantGlow(isWorking)
             }
+        }
+        pointerObservation = Task { [weak self] in
+            for await pointer in Observations({ assistant.pointer }) {
+                self?.showAssistantPointer(pointer)
+            }
+        }
+    }
+
+    private func showAssistantPointer(_ pointer: AssistantPointer?) {
+        let primaryHeight = overlays.first?.screen.frame.height ?? 0
+        for entry in overlays {
+            let display = DisplayCoordinates.topLeftFrame(entry.screen.frame, primaryHeight: primaryHeight)
+            let isOnThisDisplay = pointer.map { display.contains($0.tip) } ?? false
+            entry.view.assistantPointerLayer.show(isOnThisDisplay ? pointer : nil, display: display)
         }
     }
 
@@ -142,6 +157,7 @@ final class OverlayController {
         )
         applySettings(store.settings)
         showAssistantGlow(assistant.isWorking)
+        showAssistantPointer(assistant.pointer)
         updateZoom(enabled: store.settings.zoomEnabled, restart: true)
     }
 }

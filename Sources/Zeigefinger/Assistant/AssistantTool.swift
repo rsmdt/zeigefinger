@@ -5,6 +5,9 @@ enum AssistantTool: String, CaseIterable {
     case readUI = "read_ui"
     case find
     case screenshot
+    case point
+    case waitForClick = "wait_for_click"
+    case clear
 
     private static let appArgument: Value = .object([
         "type": "string",
@@ -33,6 +36,12 @@ enum AssistantTool: String, CaseIterable {
                         "ref": .object([
                             "type": "string", "description": "Read only this element and its descendants.",
                         ]),
+                        "x": .object([
+                            "type": "number",
+                            "description":
+                                "With y: read only the element at this global top-left point, e.g. one seen in a screenshot, and name its app.",
+                        ]),
+                        "y": .object(["type": "number"]),
                         "filter": .object([
                             "type": "string", "enum": .array(["interactive", "all"]),
                             "description":
@@ -61,6 +70,52 @@ enum AssistantTool: String, CaseIterable {
                     ]),
                     "required": .array(["query"]),
                 ])
+            )
+        case .point:
+            Tool(
+                name: rawValue,
+                description:
+                    "Shows the user where something is: Zeigefinger's orange assistant pointer travels to an element (by ref) or a point, with an optional short label, and highlights it. It never moves the real mouse pointer or clicks; the user acts. The pointer stays until the next point or clear.",
+                inputSchema: .object([
+                    "type": "object",
+                    "properties": .object([
+                        "ref": .object(["type": "string", "description": "Element ref from read_ui or find."]),
+                        "x": .object(["type": "number", "description": "Global top-left point, if no ref is given."]),
+                        "y": .object(["type": "number"]),
+                        "label": .object([
+                            "type": "string",
+                            "description": "A few words for the user, e.g. \"Click here to open Network\".",
+                        ]),
+                        "emphasis": .object([
+                            "type": "string", "enum": .array(["highlight", "spotlight", "none"]),
+                            "description":
+                                "highlight (default): a pulsing ring around the element. spotlight: dims everything else. none: only the pointer.",
+                        ]),
+                    ]),
+                ])
+            )
+        case .waitForClick:
+            Tool(
+                name: rawValue,
+                description:
+                    "Waits for the user's next mouse click and reports where it landed, the element under it (with a ref), and whether it hit the target: the given ref, or else the element currently pointed at. Use it to guide step by step.",
+                inputSchema: .object([
+                    "type": "object",
+                    "properties": .object([
+                        "ref": .object([
+                            "type": "string", "description": "Target element; defaults to the pointed one.",
+                        ]),
+                        "timeout": .object([
+                            "type": "number", "description": "Seconds to wait, 1 to 120 (default 30).",
+                        ]),
+                    ]),
+                ])
+            )
+        case .clear:
+            Tool(
+                name: rawValue,
+                description: "Removes the assistant pointer, its label and the highlight or spotlight.",
+                inputSchema: .object(["type": "object", "properties": .object([:])])
             )
         case .screenshot:
             Tool(
