@@ -114,20 +114,23 @@ and its finger.
   MCP (stdio, through the app's own executable started with `mcp`), and
   each one needs the user's approval the first time it uses a tool.
 - **Seeing:** the assistant reads the UI structure of apps through macOS Accessibility (buttons,
-  labels, positions) and takes screenshots as a fallback. Zeigefinger's own overlays never appear in
-  what the assistant sees.
+  labels, positions), finds elements by keywords, and takes screenshots as a fallback. Zeigefinger's
+  own overlays never appear in what the assistant sees.
 - **Pointing (first):** the assistant shows the user where things are: an assistant pointer that
   travels to a control, with a short label, plus highlight, spotlight or zoom on it. The user does the
   clicking; the assistant can wait for the user's click and continue step by step.
 - **Acting (later, separate opt-in):** the assistant clicks, types, scrolls and presses keys itself,
   showing each action with its pointer and label.
-- **In control:** while the assistant acts, every display gets a colored outline, like Chrome's tab
-  outline when Claude controls it. A global Stop shortcut and moving the mouse hand control back to
-  the user immediately.
+- **Working glow:** whenever an assistant uses Zeigefinger, every display gets a soft orange glow
+  along its edges, like Chrome's glow when Claude controls a tab. It fades in with the first tool
+  call and out about 3 seconds after the last one, appears in screen shares and recordings, and
+  never in the assistant's own screenshots. The menu-bar badge shows a connected but idle assistant.
+- **In control (later):** a global Stop shortcut and moving the mouse hand control back to the user
+  immediately.
 - **Never:** reads or types into password fields; acts while the feature is off; listens on a
   network port.
-- Requires the Accessibility permission (requested when assistant mode is turned on) and Screen
-  Recording for screenshots.
+- Requires the Accessibility permission and Screen Recording (for screenshots); turning assistant mode
+  on asks for both.
 
 ## Permission matrix
 
@@ -184,8 +187,8 @@ To be answered by the product owner before the phase that needs them.
 | Q6 | Privacy promise with assistant mode: the assistant sends what it reads and sees to its AI provider, so "nothing you show leaves your Mac" no longer holds once it is on. Proposed: "Zeigefinger sends nothing. If you connect an assistant, it sees only what it asks for, and only while assistant mode is on." | Phase 8 | Use the wording other apps with AI features use; privacy is no selling point. Zeigefinger collects no data; a connected assistant sends what it requests to its provider under that provider's privacy policy (D18) |
 | Q7 | Mac App Store (D10): the App Sandbox blocks reading and controlling other apps through Accessibility. Ship the App Store version without assistant mode, or reconsider the App Store? | Before the App Store phase | Deferred: all stores wait until assistant mode is built (Q8) |
 | Q8 | Ship Zeigefinger 1.0 to Setapp before assistant mode lands, and does Setapp accept assistant mode (it must be described in the listing)? | Phase 8 | Assistant mode comes before anything else; all store releases, Setapp included, are deferred |
-| Q9 | Indicator while the assistant is connected or pointing but not in control: a menu-bar badge only, or also a subtler outline? | Phase 10 | |
-| Q10 | Should the in-control outline also appear in the user's screen shares, so an audience sees that an assistant is in control? | Phase 11 | |
+| Q9 | Indicator while the assistant is connected or pointing but not in control: a menu-bar badge only, or also a subtler outline? | Phase 10 Edge glow while the assistant works (from any tool call until about 3 s after the last); menu-bar badge while it is only connected |
+| Q10 | Should the in-control outline also appear in the user's screen shares, so an audience sees that an assistant is in control? | Phase 11 Yes, the glow is visible in shares and recordings; it never appears in the assistant's screenshots |
 | Q11 | Default Stop shortcut while the assistant is in control | Phase 11 | |
 
 ## Open risks

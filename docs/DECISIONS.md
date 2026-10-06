@@ -222,3 +222,18 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   and swift-collections are resolved but only used by the SDK's own sample executables.
 - **Check on any upgrade:** `initialize`, `tools/list` and `tools/call` through `Zeigefinger mcp`, and
   the approval and "assistant mode is off" answers.
+
+## D25 — How the assistant sees: Accessibility outline, keyword search, JPEG screenshots
+
+- **Decision:** `read_ui` returns an indented text outline (role, name, `[ref]`, frame, state), by
+  default only controls listed under their window; unnamed wrappers, invisible elements and
+  password values are left out, and scrolled-out elements are marked `offscreen`. Frames are
+  Accessibility positions, which already are global top-left points, the same as `context`. `find`
+  matches keywords against names and values, with role words (button, switch, field, row, tab, menu)
+  narrowing the kind; there is no model in the app. Refs (`e1`, `e2`, …) point to live elements and stay
+  valid for the last 10,000–20,000 elements read. `screenshot` returns a JPEG at point resolution
+  (scale 0.1–2) without Zeigefinger's windows, with the pixel-to-point mapping in the reply.
+  Turning assistant mode on asks for Accessibility and Screen Recording together.
+- **Why:** Text outlines are compact and precise for a model; positions from Accessibility need no
+  conversion; JPEG keeps a full-screen image around 100 KB at half scale. Asking for both permissions
+  at once is the owner's choice, so screenshots work without a second step.

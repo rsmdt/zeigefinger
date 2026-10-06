@@ -16,7 +16,7 @@ for the reasons behind the stack.
 | 6 — Release on Setapp | deferred until assistant mode is built (6a done: `just app` builds universal) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
 | 8 — Assistant bridge (F9) | done (Claude Code connected via `claude mcp add`; first `context` call approved in the dialog and saved as `claude-code`) |
-| 9 — Assistant perception | planned |
+| 9 — Assistant perception | in progress (all checks pass except the switch-on prompts, which need a permission reset by the owner) |
 | 10 — Assistant pointing | planned |
 | 11 — Assistant acting | planned |
 
@@ -68,7 +68,7 @@ Justfile
   dmg                   app → .build/Zeigefinger.dmg (drag to Applications)
   version               print the version and build number the next build gets
   tag X.Y.Z             tag a release; must be a higher MAJOR.MINOR.PATCH (D22)
-  mcp-probe [client]    talk MCP to the running app through `Zeigefinger mcp` (Phase 8)
+  mcp-probe [client] [tool] [json]  call one assistant tool through `Zeigefinger mcp`
   reset                 tccutil reset for com.r16t.zeigefinger
   reset-onboarding      show the onboarding again on the next launch
   release               (Phase 6) universal Setapp build → Developer ID sign → notarize → staple → zip
@@ -238,7 +238,7 @@ The tools mirror Claude in Chrome's granularity:
 |---|---|---|
 | `context` | `tabs_context_mcp` | displays, frontmost app, its windows |
 | `read_ui` | `read_page` | Accessibility tree of an app or window: role, title, frame, ref; `interactive` filter, depth, subtree by ref |
-| `find` | `find` | elements matching a plain-language query, as refs |
+| `find` | `find` | up to 20 elements matching keywords (lexical, with role words such as button or switch), as refs |
 | `screenshot` | `computer` screenshot / zoom | a display or region, without Zeigefinger's overlays |
 | `point` | — (new) | assistant pointer travels to a ref or coordinate, with label and highlight, spotlight or zoom |
 | `wait_for_click` | — (new) | waits for the user's next click and reports where it landed |
@@ -281,15 +281,27 @@ menu-bar indicator, and the `context` tool (displays and the app in front; needs
 - verify: Core unit tests for the approval decisions, the socket path and top-left display frames
 
 ### Phase 9 — Assistant perception
-`context`, `read_ui`, `find`, `screenshot`; the Accessibility permission flow.
+`context` (now with the running apps), `read_ui`, `find`, `screenshot`; the Accessibility permission
+flow. Turning assistant mode on asks for Accessibility and Screen Recording together (owner's choice).
 
-- verify: the Accessibility prompt appears only when assistant mode is turned on; the permission shows
-  in Settings and on the onboarding permissions page
-- verify: Core unit tests for tree pruning, refs and coordinate conversion across multiple displays
+- verify: turning assistant mode on asks for Accessibility and Screen Recording, and nothing else does;
+  both show in Settings → Assistant (with Allow… while not asked), Settings → General and on the
+  onboarding permissions page (manual: needs `just reset`, since both are granted on the dev Mac)
+- verify: without Accessibility, `read_ui` and `find` explain how to allow it; without Screen
+  Recording, `screenshot` does
+- verify: Core unit tests for rendering (interactive and full outlines, unnamed wrappers, offscreen
+  elements, truncation), keyword search and top-left display frames
 - verify: for System Settings on this Mac, element frames from `read_ui` match the controls' positions
-  in a `screencapture`
-- verify: `screenshot` output contains none of Zeigefinger's overlays while they are visible on screen
-- verify: secure text fields appear without their value
+  in a `screencapture` (`just mcp-probe claude-code read_ui '{"app":"System Settings"}'`)
+- verify: `screenshot` output contains none of Zeigefinger's overlays while highlight and spotlight
+  are visible on screen
+- verify: secure text fields appear without their value in `read_ui` and `find`; the value is never read
+- verify: the pixel-to-point mapping in the `screenshot` reply uses a decimal point in every locale
+- verify: a second copy of the app (e.g. `just smoke`) leaves the running app's socket alone, so the
+  running app stays reachable afterwards
+- verify: during any allowed tool call every display shows the edge glow, which fades out about 3 s
+  after the last call; a `screencapture` shows it, the assistant's own `screenshot` doesn't
+- verify: Core unit tests for the working state (overlapping calls, the 3 s linger)
 
 ### Phase 10 — Assistant pointing
 Assistant pointer with label; highlight, spotlight or zoom on the target; `wait_for_click`; `clear`.
@@ -303,10 +315,10 @@ Assistant pointer with label; highlight, spotlight or zoom on the target; `wait_
 
 ### Phase 11 — Assistant acting
 Separate "Allow the assistant to act" opt-in; `act` with click, type, key, scroll, drag, hover;
-in-control outline on every display; Stop shortcut; pause on user mouse movement.
+the edge glow (built in Phase 9) stays on while in control; Stop shortcut; pause on user mouse movement.
 
 - verify: with acting off, `act` returns "not allowed" and nothing happens
-- verify: the outline appears on every display when control starts and disappears when it ends
+- verify: the edge glow stays on every display while the assistant is in control and fades when it ends
 - verify: the Stop shortcut and moving the mouse end control before the next action runs
 - verify: typing into a secure text field is refused
 - verify: each action's summary is shown as the pointer's label while it runs
