@@ -180,12 +180,14 @@ private struct PermissionsPage: View {
         VStack(spacing: 24) {
             PageHeader(
                 title: "Permissions",
-                text: "Two features need macOS permissions. Allow them now, or later when you turn them on."
+                text: "Some features need macOS permissions. Allow them now, or later when you turn them on."
             )
             VStack(spacing: 0) {
                 OnboardingPermissionRow(permission: .camera, status: status)
                 Divider()
                 OnboardingPermissionRow(permission: .screenRecording, status: status)
+                Divider()
+                OnboardingPermissionRow(permission: .accessibility, status: status)
             }
             .padding(.horizontal, 16)
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
@@ -209,7 +211,7 @@ private struct OnboardingPermissionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(permission.title)
                     .font(.headline)
-                Text("Used by \(permission.feature.title).")
+                Text("Used by \(permission.usedBy).")
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -230,22 +232,8 @@ private struct OnboardingPermissionRow: View {
             Task { _ = await status.requestCamera() }
         case .screenRecording:
             _ = status.requestScreenRecording()
-        }
-    }
-}
-
-extension Permission {
-    fileprivate var title: String {
-        switch self {
-        case .camera: "Camera"
-        case .screenRecording: "Screen Recording"
-        }
-    }
-
-    fileprivate var feature: Feature {
-        switch self {
-        case .camera: .webcam
-        case .screenRecording: .zoom
+        case .accessibility:
+            status.requestAccessibility()
         }
     }
 }

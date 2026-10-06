@@ -9,6 +9,11 @@ public enum PermissionState: Equatable, Sendable {
         return isUndetermined ? .notAsked : .denied
     }
 
+    public static func accessibility(isTrusted: Bool, wasRequested: Bool) -> PermissionState {
+        if isTrusted { return .allowed }
+        return wasRequested ? .denied : .notAsked
+    }
+
     public static func screenRecording(isGranted: Bool, wasRequested: Bool, wasRequestedThisLaunch: Bool)
         -> PermissionState
     {

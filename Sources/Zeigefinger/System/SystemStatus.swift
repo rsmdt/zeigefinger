@@ -8,6 +8,7 @@ final class SystemStatus {
     var cameras: [AVCaptureDevice] = []
     var camera = Permissions.cameraState
     var screenRecording = Permissions.screenRecordingState
+    var accessibility = Permissions.accessibilityState
     private(set) var isLoginItemEnabled = LoginItem.isEnabled
     var problems: [Feature: String] = [:]
 
@@ -15,6 +16,7 @@ final class SystemStatus {
         cameras = CameraSession.availableCameras()
         camera = Permissions.cameraState
         screenRecording = Permissions.screenRecordingState
+        accessibility = Permissions.accessibilityState
         isLoginItemEnabled = LoginItem.isEnabled
     }
 
@@ -30,6 +32,7 @@ final class SystemStatus {
         switch permission {
         case .camera: camera
         case .screenRecording: screenRecording
+        case .accessibility: accessibility
         }
     }
 
@@ -51,6 +54,11 @@ final class SystemStatus {
     func requestScreenRecording() -> PermissionState {
         Permissions.requestScreenRecording()
         return checkScreenRecording()
+    }
+
+    func requestAccessibility() {
+        Permissions.requestAccessibility()
+        accessibility = Permissions.accessibilityState
     }
 
 }

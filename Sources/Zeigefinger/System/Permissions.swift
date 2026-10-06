@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import AVFoundation
 import CoreGraphics
 import ZeigefingerCore
@@ -6,6 +7,8 @@ import ZeigefingerCore
 @MainActor
 enum Permissions {
     private static let screenRecordingRequestedKey = "screenRecordingRequested"
+    private static let accessibilityRequestedKey = "accessibilityRequested"
+    private static let accessibilityPromptOption = "AXTrustedCheckOptionPrompt"
     private static var screenRecordingRequestedThisLaunch = false
 
     static var camera: AVAuthorizationStatus {
@@ -26,6 +29,20 @@ enum Permissions {
         CGRequestScreenCaptureAccess()
     }
 
+    static var hasAccessibility: Bool {
+        AXIsProcessTrusted()
+    }
+
+    static func requestAccessibility() {
+        UserDefaults.standard.set(true, forKey: accessibilityRequestedKey)
+        _ = AXIsProcessTrustedWithOptions([accessibilityPromptOption: true] as CFDictionary)
+    }
+
+    static var accessibilityState: PermissionState {
+        PermissionState.accessibility(
+            isTrusted: hasAccessibility, wasRequested: UserDefaults.standard.bool(forKey: accessibilityRequestedKey))
+    }
+
     static var cameraState: PermissionState {
         PermissionState.camera(isAuthorized: camera == .authorized, isUndetermined: camera == .notDetermined)
     }
@@ -40,6 +57,10 @@ enum Permissions {
 
     static let cameraSettingsURL = URL(
         string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"
+    )!
+
+    static let accessibilitySettingsURL = URL(
+        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
     )!
 
     static let screenRecordingSettingsURL = URL(
@@ -62,12 +83,30 @@ enum Permissions {
 enum Permission {
     case camera
     case screenRecording
+    case accessibility
 
     @MainActor
     var settingsURL: URL {
         switch self {
         case .camera: Permissions.cameraSettingsURL
         case .screenRecording: Permissions.screenRecordingSettingsURL
+        case .accessibility: Permissions.accessibilitySettingsURL
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .camera: "Camera"
+        case .screenRecording: "Screen Recording"
+        case .accessibility: "Accessibility"
+        }
+    }
+
+    var usedBy: String {
+        switch self {
+        case .camera: Feature.webcam.title
+        case .screenRecording: "\(Feature.zoom.title) and assistant mode"
+        case .accessibility: "assistant mode"
         }
     }
 }

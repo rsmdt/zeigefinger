@@ -4,6 +4,7 @@ import ZeigefingerCore
 
 struct AssistantSettingsPane: View {
     @Bindable var store: SettingsStore
+    let status: SystemStatus
     let assistant: AssistantController
 
     var body: some View {
@@ -12,10 +13,24 @@ struct AssistantSettingsPane: View {
                 Toggle(isOn: $store.settings.assistantEnabled) {
                     Text("Enable assistant mode")
                     Text(
-                        "Lets AI assistants such as Claude Code see your displays and which app is in front. Each assistant asks for your approval first."
+                        "Lets AI assistants such as Claude Code read the controls of your apps and take screenshots. Each assistant asks for your approval first."
                     )
                 }
                 .toggleStyle(.switch)
+                .onChange(of: store.settings.assistantEnabled) { _, isEnabled in
+                    if isEnabled { requestPermissions() }
+                }
+                ForEach([Permission.accessibility, .screenRecording], id: \.self) { permission in
+                    PermissionRow(
+                        title: permission.title,
+                        detail: permission == .accessibility
+                            ? "Reads the buttons, fields and text of your apps."
+                            : "Takes screenshots, without \(AppInfo.name)'s own windows.",
+                        state: status.state(of: permission),
+                        settingsURL: permission.settingsURL,
+                        allow: store.settings.assistantEnabled ? { requestPermissions() } : nil
+                    )
+                }
             }
             Section {
                 LabeledContent {
@@ -65,6 +80,11 @@ struct AssistantSettingsPane: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func requestPermissions() {
+        if status.accessibility != .allowed { status.requestAccessibility() }
+        if status.screenRecording != .allowed { _ = status.requestScreenRecording() }
     }
 
     private var setupCommand: String {

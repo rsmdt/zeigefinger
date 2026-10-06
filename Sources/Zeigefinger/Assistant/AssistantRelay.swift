@@ -6,7 +6,7 @@ enum AssistantRelay {
     static let argument = "mcp"
 
     static func run() -> Never {
-        guard let path = UnixSocket.assistantPath, let socket = connect(to: path) else {
+        guard let path = UnixSocket.assistantPath, let socket = UnixSocket.connect(to: path) else {
             fail("\(AppInfo.name) isn't running. Open it, turn on assistant mode in its Settings, then reconnect.")
         }
         Thread.detachNewThread {
@@ -19,17 +19,6 @@ enum AssistantRelay {
             )
         }
         exit(0)
-    }
-
-    private static func connect(to path: String) -> Int32? {
-        let socket = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
-        guard socket >= 0 else { return nil }
-        let result = UnixSocket.withAddress(path) { Darwin.connect(socket, $0, $1) }
-        guard result == 0 else {
-            close(socket)
-            return nil
-        }
-        return socket
     }
 
     @discardableResult

@@ -31,3 +31,10 @@ import Testing
     #expect(
         PermissionState.screenRecording(isGranted: false, wasRequested: true, wasRequestedThisLaunch: false) == .denied)
 }
+
+@Test func accessibilityStates() {
+    #expect(PermissionState.accessibility(isTrusted: true, wasRequested: false) == .allowed)
+    #expect(PermissionState.accessibility(isTrusted: true, wasRequested: true) == .allowed)
+    #expect(PermissionState.accessibility(isTrusted: false, wasRequested: false) == .notAsked)
+    #expect(PermissionState.accessibility(isTrusted: false, wasRequested: true) == .denied)
+}

@@ -19,6 +19,10 @@ final class AssistantServer {
         let directory = (path as NSString).deletingLastPathComponent
         try? FileManager.default.createDirectory(
             atPath: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        if let running = UnixSocket.connect(to: path) {
+            close(running)
+            return
+        }
         unlink(path)
         let listener = socket(AF_UNIX, SOCK_STREAM, 0)
         guard listener >= 0 else { return }
@@ -63,7 +67,7 @@ final class AssistantServer {
             .init(tools: AssistantTool.allCases.map(\.definition))
         }
         await server.withMethodHandler(CallTool.self) { params in
-            await controller.call(params.name, from: await assistant.name)
+            await controller.call(params.name, arguments: params.arguments, from: await assistant.name)
         }
         do {
             try await server.start(transport: StdioTransport(input: descriptor, output: descriptor)) { info, _ in

@@ -53,13 +53,18 @@ struct PermissionRow: View {
     let detail: String
     let state: PermissionState
     let settingsURL: URL
+    var allow: (() -> Void)?
 
     var body: some View {
         LabeledContent {
             HStack(spacing: 10) {
                 Label(state.title, systemImage: state.systemImage)
                     .foregroundStyle(state.color)
-                PermissionActionButton(state: state, settingsURL: settingsURL)
+                if state == .notAsked, let allow {
+                    Button("Allow…", action: allow)
+                } else {
+                    PermissionActionButton(state: state, settingsURL: settingsURL)
+                }
             }
         } label: {
             Text(title)

@@ -52,7 +52,7 @@ struct SettingsView: View {
         case .feature(.spotlight): spotlightPane
         case .feature(.zoom): zoomPane
         case .feature(.webcam): webcamPane
-        case .assistant: AssistantSettingsPane(store: store, assistant: assistant)
+        case .assistant: AssistantSettingsPane(store: store, status: status, assistant: assistant)
         }
     }
 
@@ -236,9 +236,15 @@ struct SettingsView: View {
                 )
                 PermissionRow(
                     title: "Screen Recording",
-                    detail: "Used by \(Feature.zoom.title). Asked when you enable it.",
+                    detail: "Used by \(Feature.zoom.title) and assistant mode. Asked when you enable either.",
                     state: status.screenRecording,
                     settingsURL: Permissions.screenRecordingSettingsURL
+                )
+                PermissionRow(
+                    title: "Accessibility",
+                    detail: "Used by assistant mode. Asked when you enable it.",
+                    state: status.accessibility,
+                    settingsURL: Permissions.accessibilitySettingsURL
                 )
             } header: {
                 Text("Permissions")
