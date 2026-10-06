@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var webcamController: WebcamController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        overlayController = OverlayController(store: store, status: status)
+        overlayController = OverlayController(store: store, status: status, assistant: assistant)
         webcamController = WebcamController(store: store, status: status)
         Hotkeys.register(store: store)
         assistantServer = AssistantServer(controller: assistant)

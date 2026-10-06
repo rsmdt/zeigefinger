@@ -18,6 +18,9 @@ final class AssistantController {
         didSet { UserDefaults.standard.set(approvals.encoded(), forKey: Self.approvalsKey) }
     }
     private(set) var connectedAssistants: [String] = []
+    private(set) var isWorking = false
+    private var activity = AssistantActivity()
+    private var workEnd: Task<Void, Never>?
 
     init(store: SettingsStore) {
         self.store = store
@@ -58,12 +61,36 @@ final class AssistantController {
         case .allowed:
             break
         }
+        beginWork()
+        defer { endWork() }
         switch AssistantTool(rawValue: toolName) {
         case .context: return success(AssistantContext.current)
         case .readUI: return await readUI(arguments)
         case .find: return await find(arguments)
         case .screenshot: return await screenshot(arguments)
         case nil: return failure("Unknown tool: \(toolName)")
+        }
+    }
+
+    private func beginWork() {
+        activity.begin()
+        updateWorking()
+    }
+
+    private func endWork() {
+        activity.end(at: Date.timeIntervalSinceReferenceDate)
+        updateWorking()
+    }
+
+    private func updateWorking() {
+        let now = Date.timeIntervalSinceReferenceDate
+        isWorking = activity.isWorking(at: now)
+        workEnd?.cancel()
+        guard let stopsWorking = activity.stopsWorking, stopsWorking > now else { return }
+        workEnd = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(stopsWorking - now))
+            guard !Task.isCancelled else { return }
+            self?.updateWorking()
         }
     }
 

@@ -5,6 +5,7 @@ import ZeigefingerCore
 final class OverlayController {
     private let store: SettingsStore
     private let status: SystemStatus
+    private let assistant: AssistantController
     private let pointerTracker = PointerTracker()
     private let zoomEngine = ZoomEngine()
     private let lensFollower = LensFollower()
@@ -12,12 +13,15 @@ final class OverlayController {
     private var clickMonitor: ClickMonitor?
     private var appliedPointerOptions: PointerTracker.Options?
     private var settingsObservation: Task<Void, Never>?
+    private var assistantObservation: Task<Void, Never>?
 
-    init(store: SettingsStore, status: SystemStatus) {
+    init(store: SettingsStore, status: SystemStatus, assistant: AssistantController) {
         self.store = store
         self.status = status
+        self.assistant = assistant
         rebuildPanels()
         observeSettings()
+        observeAssistant()
         clickMonitor = ClickMonitor { [weak self] location, button in
             self?.playRipple(at: location, button: button)
         }
@@ -46,6 +50,21 @@ final class OverlayController {
             for await settings in Observations({ store.settings }) {
                 self?.applySettings(settings)
             }
+        }
+    }
+
+    private func observeAssistant() {
+        let assistant = assistant
+        assistantObservation = Task { [weak self] in
+            for await isWorking in Observations({ assistant.isWorking }) {
+                self?.showAssistantGlow(isWorking)
+            }
+        }
+    }
+
+    private func showAssistantGlow(_ isVisible: Bool) {
+        for entry in overlays {
+            entry.view.assistantGlowLayer.setVisible(isVisible)
         }
     }
 
@@ -122,6 +141,7 @@ final class OverlayController {
             screens: overlays.map(\.screen)
         )
         applySettings(store.settings)
+        showAssistantGlow(assistant.isWorking)
         updateZoom(enabled: store.settings.zoomEnabled, restart: true)
     }
 }

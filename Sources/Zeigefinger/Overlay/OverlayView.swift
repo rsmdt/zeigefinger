@@ -9,6 +9,7 @@ final class OverlayView: NSView {
     let rippleHostLayer = CALayer()
     let highlightLayer = CursorHighlightLayer()
     let lensView = LensView()
+    let assistantGlowLayer = AssistantGlowLayer()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -24,12 +25,15 @@ final class OverlayView: NSView {
         layer?.addSublayer(spotlightLayer)
         layer?.addSublayer(rippleHostLayer)
         layer?.addSublayer(highlightFadeLayer)
+        assistantGlowLayer.place(in: bounds)
+        layer?.addSublayer(assistantGlowLayer)
         addSubview(lensView)
         zoomLayer.zPosition = 0
         spotlightLayer.zPosition = 1
         lensView.layer?.zPosition = 2
         rippleHostLayer.zPosition = 3
         highlightFadeLayer.zPosition = 4
+        assistantGlowLayer.zPosition = 5
     }
 
     @available(*, unavailable)
@@ -40,7 +44,7 @@ final class OverlayView: NSView {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
         let scale = window?.backingScaleFactor ?? 2
-        [zoomLayer, highlightFadeLayer, spotlightLayer, rippleHostLayer, highlightLayer].forEach {
+        [zoomLayer, highlightFadeLayer, spotlightLayer, rippleHostLayer, highlightLayer, assistantGlowLayer].forEach {
             $0.contentsScale = scale
         }
     }
