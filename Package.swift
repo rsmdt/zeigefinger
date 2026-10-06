@@ -13,13 +13,14 @@ let package = Package(
         .executable(name: "Zeigefinger", targets: ["Zeigefinger"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0")
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk", exact: "0.12.1"),
     ],
     targets: [
         .target(name: "ZeigefingerCore", swiftSettings: strictSettings),
         .executableTarget(
             name: "Zeigefinger",
-            dependencies: ["ZeigefingerCore", "KeyboardShortcuts"],
+            dependencies: ["ZeigefingerCore", "KeyboardShortcuts", .product(name: "MCP", package: "swift-sdk")],
             swiftSettings: strictSettings
         ),
         .testTarget(

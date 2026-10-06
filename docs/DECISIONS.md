@@ -208,3 +208,16 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Open:** the Mac App Store (Q7, deferred with the stores) and the indicator, outline and Stop
   shortcut details (Q9–Q11). Interface: MCP over stdio; the app's own executable started with `mcp`
   relays to the running app over XPC (no network port).
+
+## D24 — Official MCP Swift SDK, pinned to 0.12.1
+
+- **Decision:** Use `modelcontextprotocol/swift-sdk` with `exact: "0.12.1"` for the assistant bridge.
+  The app hosts its `Server` over the SDK's `StdioTransport`, given the accepted socket's file
+  descriptor; the `mcp` relay only copies bytes.
+- **Why:** The official SDK implements the current MCP spec, builds under Swift 6 strict concurrency
+  as part of the universal build, and its stdio transport accepts any file descriptor, so no protocol
+  code is hand-written.
+- **Cost:** It brings swift-system, swift-log and eventsource into the build; swift-nio, swift-atomics
+  and swift-collections are resolved but only used by the SDK's own sample executables.
+- **Check on any upgrade:** `initialize`, `tools/list` and `tools/call` through `Zeigefinger mcp`, and
+  the approval and "assistant mode is off" answers.
