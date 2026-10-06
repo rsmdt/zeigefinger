@@ -17,7 +17,7 @@ for the reasons behind the stack.
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
 | 8 — Assistant bridge (F9) | done (Claude Code connected via `claude mcp add`; first `context` call approved in the dialog and saved as `claude-code`) |
 | 9 — Assistant perception | in progress (all checks pass except the switch-on prompts, which need a permission reset by the owner) |
-| 10 — Assistant pointing | planned |
+| 10 — Assistant pointing | in progress (all checks pass except a real click for `wait_for_click` and the end-to-end firewall guidance, which need the owner) |
 | 11 — Assistant acting | planned |
 
 ## Stack
@@ -237,11 +237,11 @@ The tools mirror Claude in Chrome's granularity:
 | Tool | Like Chrome's | Does |
 |---|---|---|
 | `context` | `tabs_context_mcp` | displays, frontmost app, its windows |
-| `read_ui` | `read_page` | Accessibility tree of an app or window: role, title, frame, ref; `interactive` filter, depth, subtree by ref |
+| `read_ui` | `read_page` | Accessibility tree of an app (windows, menu bar, Dock, menu extras): role, title, frame, ref; `interactive` filter, depth, subtree by ref, or the element at a point |
 | `find` | `find` | up to 20 elements matching keywords (lexical, with role words such as button or switch), as refs |
 | `screenshot` | `computer` screenshot / zoom | a display or region, without Zeigefinger's overlays |
-| `point` | — (new) | assistant pointer travels to a ref or coordinate, with label and highlight, spotlight or zoom |
-| `wait_for_click` | — (new) | waits for the user's next click and reports where it landed |
+| `point` | — (new) | assistant pointer travels to a ref or coordinate, with label and highlight or spotlight (zoom later) |
+| `wait_for_click` | — (new) | waits for the user's next click; reports where it landed, the element under it, and whether it hit the target |
 | `clear` | — | removes the pointer and effects |
 | `act` | `computer` click / type / key / scroll / drag / hover | Phase 11 only; each action carries a short summary shown as the pointer's label |
 
@@ -304,14 +304,27 @@ flow. Turning assistant mode on asks for Accessibility and Screen Recording toge
 - verify: Core unit tests for the working state (overlapping calls, the 3 s linger)
 
 ### Phase 10 — Assistant pointing
-Assistant pointer with label; highlight, spotlight or zoom on the target; `wait_for_click`; `clear`.
+`point` (orange assistant pointer with label; highlight ring or spotlight on the target), `wait_for_click`,
+`clear`. Zoom emphasis on the target is a follow-up (owner's choice): the existing zoom follows the
+real cursor and would need a capture path pinned to the element.
 
+- verify: `read_ui` and `find` cover an app's windows, its menu bar (an open menu with its items,
+  closed menus collapsed), the Dock's icons and the menu-bar extras, each listed once
+- verify: `read_ui` with `x` and `y` names the element at that point and its app, e.g. the
+  Spotlight icon (owned by Siri), so a screenshot position becomes a ref
+- verify: `point` at a ref re-reads the element's current frame, puts the arrow tip on its center
+  and the label beside it (flipped at display edges); an offscreen element is refused with a hint
+- verify: highlight draws a pulsing ring, spotlight dims everything else, on the display of the target
+- verify: pointer, label and emphasis are visible in a `screencapture` but not in the assistant's
+  `screenshot`; `clear`, a new `point`, and the last assistant disconnecting remove them
+- verify: `wait_for_click` reports the user's click, the element under it (with a ref) and whether it
+  hit the target ref or the pointed element; without a click it reports the timeout
 - verify: in Claude Code, "show me where to turn on the firewall" points step by step (Apple menu,
-  System Settings, Network, Firewall), each step continuing after the user's click, and ends on the
-  firewall switch
-- verify: the pointer and label are visible in a `screencapture` and a QuickTime recording
-- verify: `wait_for_click` reports the user's click and whether it hit the target ref
-- verify: the real pointer is never moved and no click or key is sent in this phase
+  System Settings, Network, Firewall), each step continuing after the user's click (manual: needs the owner)
+- verify: the real pointer is never moved and no input is sent:
+  `grep -rn -e CGWarp -e CGEventPost -e 'CGEvent(' Sources` finds nothing
+- verify: Core unit tests for the pointer tip, travel duration, label placement and top-left ↔ layer
+  coordinates on two displays
 
 ### Phase 11 — Assistant acting
 Separate "Allow the assistant to act" opt-in; `act` with click, type, key, scroll, drag, hover;

@@ -233,7 +233,23 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   narrowing the kind; there is no model in the app. Refs (`e1`, `e2`, …) point to live elements and stay
   valid for the last 10,000–20,000 elements read. `screenshot` returns a JPEG at point resolution
   (scale 0.1–2) without Zeigefinger's windows, with the pixel-to-point mapping in the reply.
-  Turning assistant mode on asks for Accessibility and Screen Recording together.
+  Turning assistant mode on asks for Accessibility and Screen Recording together. An app's outline
+  starts with its windows, then its menu bar (closed menus collapsed), other top-level elements such
+  as the Dock's icon list, and its menu-bar extras; `read_ui` at a point names that element and its app.
 - **Why:** Text outlines are compact and precise for a model; positions from Accessibility need no
   conversion; JPEG keeps a full-screen image around 100 KB at half scale. Asking for both permissions
   at once is the owner's choice, so screenshots work without a second step.
+
+## D26 — Pointing: a separate assistant pointer that never moves the real one
+
+- **Decision:** `point` draws Zeigefinger's own pointer: a large orange arrow with a white outline,
+  its tip on the center of the target, a label beside it that flips at display edges, and a pulsing
+  ring (highlight) or a dimmed screen with a hole (spotlight). It travels from its last position, is
+  drawn only on the target's display, and stays until `clear`, the next `point`, or the last assistant
+  disconnecting. Refs are re-read when pointing, so the pointer lands where the element is now.
+  `wait_for_click` watches the next click with the same global monitor as the click ripple and names
+  the element under it. Nothing moves the real pointer or sends input before acting (Phase 11).
+- **Why:** The user stays in charge and can't confuse the assistant's pointer with their own. Naming
+  the clicked element lets the assistant guide step by step.
+- **Later:** zoom emphasis on the target (owner's choice), which needs a capture path pinned to the
+  element instead of the cursor.

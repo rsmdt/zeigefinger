@@ -116,8 +116,9 @@ and its finger.
 - **Seeing:** the assistant reads the UI structure of apps through macOS Accessibility (buttons,
   labels, positions), finds elements by keywords, and takes screenshots as a fallback. Zeigefinger's
   own overlays never appear in what the assistant sees.
-- **Pointing (first):** the assistant shows the user where things are: an assistant pointer that
-  travels to a control, with a short label, plus highlight, spotlight or zoom on it. The user does the
+- **Pointing (first):** the assistant shows the user where things are: an orange assistant pointer
+  that travels to a control, with a short label, plus a highlight ring or a spotlight on it (zoom on
+  the control later). The user does the
   clicking; the assistant can wait for the user's click and continue step by step.
 - **Acting (later, separate opt-in):** the assistant clicks, types, scrolls and presses keys itself,
   showing each action with its pointer and label.
