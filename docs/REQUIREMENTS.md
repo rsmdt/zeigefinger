@@ -104,6 +104,30 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 - Otherwise requests a permission only when the feature that needs it is first enabled
 - Features without permission needs (highlight, spotlight, click feedback) work immediately
 
+### F9 — Assistant mode (planned, D23)
+
+Lets a coding assistant such as Claude Code use Zeigefinger to work with the whole Mac, the way
+Claude in Chrome works with a browser tab. The user prompts the assistant; Zeigefinger is its eyes
+and its finger.
+
+- **Opt-in:** off by default in every build; turned on in Settings. Assistants connect locally, and
+  each one needs the user's approval the first time it connects.
+- **Seeing:** the assistant reads the UI structure of apps through macOS Accessibility (buttons,
+  labels, positions) and takes screenshots as a fallback. Zeigefinger's own overlays never appear in
+  what the assistant sees.
+- **Pointing (first):** the assistant shows the user where things are: an assistant pointer that
+  travels to a control, with a short label, plus highlight, spotlight or zoom on it. The user does the
+  clicking; the assistant can wait for the user's click and continue step by step.
+- **Acting (later, separate opt-in):** the assistant clicks, types, scrolls and presses keys itself,
+  showing each action with its pointer and label.
+- **In control:** while the assistant acts, every display gets a colored outline, like Chrome's tab
+  outline when Claude controls it. A global Stop shortcut and moving the mouse hand control back to
+  the user immediately.
+- **Never:** reads or types into password fields; acts while the feature is off; listens on a
+  network port.
+- Requires the Accessibility permission (requested when assistant mode is turned on) and Screen
+  Recording for screenshots.
+
 ## Permission matrix
 
 | Feature | Permission |
@@ -112,6 +136,7 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 | Click feedback | none (to verify; fallback: Input Monitoring) |
 | Webcam bubble | Camera |
 | Zoom | Screen Recording |
+| Assistant mode (F9) | Accessibility; Screen Recording for screenshots |
 
 ## Quality requirements
 
@@ -155,6 +180,12 @@ To be answered by the product owner before the phase that needs them.
 | Q3 | Can spotlight and zoom be active at the same time? | Phase 4 | Yes, both can be active; spotlight dims over the zoomed image |
 | Q4 | Webcam bubble with multiple displays: which screen does it start on, does its position persist, what happens when that display is disconnected? | Phase 3 | Starts bottom-right on the menu-bar display; display and position persist across relaunch; if that display is gone, it moves to the same corner on the menu-bar display |
 | Q5 | Default global shortcuts per feature | Phase 5 | Highlight ⌃⌥C (⌃⌥H is taken system-wide on the owner's Mac), spotlight ⌃⌥S, zoom ⌃⌥Z, webcam ⌃⌥W, click ripple ⌃⌥R; all rebindable |
+| Q6 | Privacy promise with assistant mode: the assistant sends what it reads and sees to its AI provider, so "nothing you show leaves your Mac" no longer holds once it is on. Proposed: "Zeigefinger sends nothing. If you connect an assistant, it sees only what it asks for, and only while assistant mode is on." | Phase 8 | |
+| Q7 | Mac App Store (D10): the App Sandbox blocks reading and controlling other apps through Accessibility. Ship the App Store version without assistant mode, or reconsider the App Store? | Before the App Store phase | |
+| Q8 | Ship Zeigefinger 1.0 to Setapp before assistant mode lands, and does Setapp accept assistant mode (it must be described in the listing)? | Phase 8 | |
+| Q9 | Indicator while the assistant is connected or pointing but not in control: a menu-bar badge only, or also a subtler outline? | Phase 10 | |
+| Q10 | Should the in-control outline also appear in the user's screen shares, so an audience sees that an assistant is in control? | Phase 11 | |
+| Q11 | Default Stop shortcut while the assistant is in control | Phase 11 | |
 
 ## Open risks
 

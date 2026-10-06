@@ -15,6 +15,10 @@ for the reasons behind the stack.
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
 | 6 — Release on Setapp | in progress (6a done: `just app` builds universal; 6b–6d need a Developer ID certificate and the Setapp public key) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
+| 8 — Assistant bridge (F9) | planned |
+| 9 — Assistant perception | planned |
+| 10 — Assistant pointing | planned |
+| 11 — Assistant acting | planned |
 
 ## Stack
 
@@ -210,6 +214,77 @@ permissions page with Allow buttons.
 - verify: no permission prompt until Allow is clicked; Screen Recording leads to Relaunch, which
   does not show the onboarding again
 - verify: Show Onboarding in the menu reopens the window on the welcome page
+
+### Assistant mode (F9, D23) — design
+An assistant connects through the Model Context Protocol (MCP), the way Claude Code connects to
+Claude in Chrome. Assumption to confirm in Phase 8: a small helper executable inside the app bundle
+speaks MCP over stdio (`claude mcp add zeigefinger …/Zeigefinger.app/Contents/MacOS/zeigefinger-mcp`)
+and talks to the running app over local IPC; the official Swift SDK (`modelcontextprotocol/swift-sdk`)
+is the first choice, a small hand-written JSON-RPC layer the fallback. No network port is opened.
+
+The tools mirror Claude in Chrome's granularity:
+
+| Tool | Like Chrome's | Does |
+|---|---|---|
+| `context` | `tabs_context_mcp` | displays, frontmost app, its windows |
+| `read_ui` | `read_page` | Accessibility tree of an app or window: role, title, frame, ref; `interactive` filter, depth, subtree by ref |
+| `find` | `find` | elements matching a plain-language query, as refs |
+| `screenshot` | `computer` screenshot / zoom | a display or region, without Zeigefinger's overlays |
+| `point` | — (new) | assistant pointer travels to a ref or coordinate, with label and highlight, spotlight or zoom |
+| `wait_for_click` | — (new) | waits for the user's next click and reports where it landed |
+| `clear` | — | removes the pointer and effects |
+| `act` | `computer` click / type / key / scroll / drag / hover | Phase 11 only; each action carries a short summary shown as the pointer's label |
+
+Pure logic goes in `ZeigefingerCore` with tests: tree pruning and serialization, ref lookup,
+Accessibility (top-left) ↔ AppKit coordinate conversion (`DisplayCoordinates`), the session state
+machine (off → connected → pointing → in control → stopped), action validation (targets on a
+display, never a secure text field) and the tool schemas.
+
+Security: assistant mode off means every tool returns "disabled"; the app accepts IPC only from its
+own signed helper; each assistant is approved by the user on first connection; the Stop shortcut and
+user mouse movement take control back. These also limit prompt injection through on-screen text.
+
+### Phase 8 — Assistant bridge
+Settings opt-in, helper executable, local IPC, per-assistant approval, menu-bar indicator.
+
+- verify: with assistant mode off, no permission prompt appears and every tool returns "disabled"
+- verify: `claude mcp add` with the helper, then `claude mcp list` shows Zeigefinger connected and its tools
+- verify: the MCP Inspector (`npx @modelcontextprotocol/inspector`) lists and calls the tools
+- verify: the first connection asks the user to approve the assistant; a refusal sticks until changed in Settings
+- verify: a process other than the signed helper is refused by the app's IPC; `lsof -i -P -p <pid>` shows no listening port
+- verify: Core unit tests for the session state machine and tool schemas
+
+### Phase 9 — Assistant perception
+`context`, `read_ui`, `find`, `screenshot`; the Accessibility permission flow.
+
+- verify: the Accessibility prompt appears only when assistant mode is turned on; the permission shows
+  in Settings and on the onboarding permissions page
+- verify: Core unit tests for tree pruning, refs and coordinate conversion across multiple displays
+- verify: for System Settings on this Mac, element frames from `read_ui` match the controls' positions
+  in a `screencapture`
+- verify: `screenshot` output contains none of Zeigefinger's overlays while they are visible on screen
+- verify: secure text fields appear without their value
+
+### Phase 10 — Assistant pointing
+Assistant pointer with label; highlight, spotlight or zoom on the target; `wait_for_click`; `clear`.
+
+- verify: in Claude Code, "show me where to turn on the firewall" points step by step (Apple menu,
+  System Settings, Network, Firewall), each step continuing after the user's click, and ends on the
+  firewall switch
+- verify: the pointer and label are visible in a `screencapture` and a QuickTime recording
+- verify: `wait_for_click` reports the user's click and whether it hit the target ref
+- verify: the real pointer is never moved and no click or key is sent in this phase
+
+### Phase 11 — Assistant acting
+Separate "Allow the assistant to act" opt-in; `act` with click, type, key, scroll, drag, hover;
+in-control outline on every display; Stop shortcut; pause on user mouse movement.
+
+- verify: with acting off, `act` returns "not allowed" and nothing happens
+- verify: the outline appears on every display when control starts and disappears when it ends
+- verify: the Stop shortcut and moving the mouse end control before the next action runs
+- verify: typing into a secure text field is refused
+- verify: each action's summary is shown as the pointer's label while it runs
+- verify: CPU stays below 2% while connected and idle
 
 ## Development notes
 

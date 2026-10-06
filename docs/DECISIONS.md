@@ -189,3 +189,18 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Why:** One source of truth for the version, and a build number that always increases, which Setapp
   and the Mac App Store need to deliver updates.
 - **Previously:** Version and build number hard-coded in Info.plist (`1.0.0`, build `1`).
+
+## D23 — Assistant mode: pointing first, Accessibility plus screenshots, opt-in everywhere
+
+- **Decision:** Zeigefinger gets an assistant mode (F9) that a coding assistant such as Claude Code
+  drives. It starts with pointing: the assistant shows the user where things are and the user acts.
+  Acting (the assistant clicks and types) follows as a separate opt-in, and while the assistant is in
+  control every display gets an outline, like Chrome's tab outline. The assistant sees apps through
+  the Accessibility tree, with screenshots as a fallback. Assistant mode is off by default and can be
+  turned on in every build, including Setapp.
+- **Why:** The owner wants a user to prompt an assistant and use Zeigefinger to navigate the computer.
+  Pointing fits the app's purpose and keeps the user in charge; the Accessibility tree gives precise
+  targets.
+- **Open:** the privacy wording (Q6), the Mac App Store (Q7), Setapp (Q8) and the indicator, outline
+  and Stop shortcut details (Q9–Q11). MCP through a bundled helper is the proposed interface, to be
+  confirmed in Phase 8.
