@@ -15,7 +15,7 @@ for the reasons behind the stack.
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
 | 6 — Release on Setapp | deferred until assistant mode is built (6a done: `just app` builds universal) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
-| 8 — Assistant bridge (F9) | next |
+| 8 — Assistant bridge (F9) | done (Claude Code connected via `claude mcp add`; first `context` call approved in the dialog and saved as `claude-code`) |
 | 9 — Assistant perception | planned |
 | 10 — Assistant pointing | planned |
 | 11 — Assistant acting | planned |
@@ -68,6 +68,7 @@ Justfile
   dmg                   app → .build/Zeigefinger.dmg (drag to Applications)
   version               print the version and build number the next build gets
   tag X.Y.Z             tag a release; must be a higher MAJOR.MINOR.PATCH (D22)
+  mcp-probe [client]    talk MCP to the running app through `Zeigefinger mcp` (Phase 8)
   reset                 tccutil reset for com.r16t.zeigefinger
   reset-onboarding      show the onboarding again on the next launch
   release               (Phase 6) universal Setapp build → Developer ID sign → notarize → staple → zip
@@ -219,12 +220,17 @@ permissions page with Allow buttons.
 An assistant connects through the Model Context Protocol (MCP), the way Claude Code connects to
 Claude in Chrome, over stdio: `claude mcp add zeigefinger -- …/Zeigefinger.app/Contents/MacOS/Zeigefinger mcp`.
 Started with `mcp`, the app's own executable shows no UI, speaks MCP on stdin/stdout and relays each
-call over XPC to the running menu-bar app, which does the work. The relay is needed because there is
+call over a local Unix socket to the running menu-bar app, which does the work. The relay is needed because there is
 one Zeigefinger per Mac (overlays, pointer, global shortcuts), several sessions share it, and macOS
 attributes privacy permissions of a process started from a terminal to that terminal, so only the
 running app holds Accessibility and Screen Recording. No network port is opened. The official Swift
 SDK (`modelcontextprotocol/swift-sdk`) is the first choice, a small hand-written JSON-RPC layer the
 fallback; Phase 8 confirms it builds with `just`.
+The socket lives in the user's temporary folder (`<DARWIN_USER_TEMP_DIR>/<bundle ID>/mcp.sock`, folder
+0700, socket 0600), and the app checks every connecting process's code signature against its own
+designated requirement (`LOCAL_PEERTOKEN` → `SecCodeCheckValidity`). XPC was the first idea, but a
+menu-bar app can only offer an XPC service through a launchd-registered launch agent. The app hosts
+one MCP server per connection, so several sessions work at once.
 
 The tools mirror Claude in Chrome's granularity:
 
@@ -244,19 +250,35 @@ Accessibility (top-left) ↔ AppKit coordinate conversion (`DisplayCoordinates`)
 machine (off → connected → pointing → in control → stopped), action validation (targets on a
 display, never a secure text field) and the tool schemas.
 
-Security: assistant mode off means every tool returns "disabled"; the app accepts XPC only from its
-own signed executable in `mcp` mode; each assistant is approved by the user on first connection; the Stop shortcut and
+Security: assistant mode off means every tool returns "disabled"; the app accepts socket connections
+only from its own signed executable in `mcp` mode; each assistant is approved by the user on first connection; the Stop shortcut and
 user mouse movement take control back. These also limit prompt injection through on-screen text.
+Known limitation until Phase 11: the signature check proves the caller is Zeigefinger's own relay, not
+which assistant started it, and approvals are keyed on the name the assistant reports. Any local
+process could start the relay under an approved name. Harmless while tools only read, but before
+`act` exists the app must identify the relay's parent process (`LOCAL_PEERPID`, then its parent via
+`proc_pidinfo`), check that process's code signature, and key approvals on it.
 
 ### Phase 8 — Assistant bridge
-Settings opt-in, `mcp` relay mode of the app's executable, XPC link, per-assistant approval, menu-bar indicator.
+Settings opt-in, `mcp` relay mode of the app's executable, local socket, per-assistant approval,
+menu-bar indicator, and the `context` tool (displays and the app in front; needs no permission).
 
-- verify: with assistant mode off, no permission prompt appears and every tool returns "disabled"
-- verify: after `claude mcp add zeigefinger -- …/Zeigefinger mcp`, `claude mcp list` shows Zeigefinger connected and its tools
-- verify: the MCP Inspector (`npx @modelcontextprotocol/inspector`) lists and calls the tools
-- verify: the first connection asks the user to approve the assistant; a refusal sticks until changed in Settings
-- verify: a process that isn't Zeigefinger's own signed executable is refused by the XPC link; `lsof -i -P -p <pid>` shows no listening port
-- verify: Core unit tests for the session state machine and tool schemas
+- verify: without the running app, `Zeigefinger mcp` prints that Zeigefinger isn't running and exits 1
+- verify: `just mcp-probe` (raw JSON-RPC through `Zeigefinger mcp`) gets answers to `initialize`,
+  `tools/list` and `tools/call`
+- verify: when the app refuses the connection (different signature), `Zeigefinger mcp` says so and exits 1
+- verify: with assistant mode off, no permission prompt appears and every tool returns "Assistant mode is off"
+- verify: an approved assistant gets the displays (top-left points) and the app in front from `context`;
+  a refused one gets a refusal that names Settings → Assistant
+- verify: the first tool call from a new assistant asks the user to approve it; a refusal sticks until
+  changed in Settings (manual: the dialog can't be clicked from a script; also check how long Claude
+  Code waits for the first tool call while the dialog is open)
+- verify: a process that isn't Zeigefinger's own signed executable (e.g. `nc -U`) gets no answer;
+  socket 0600 in a 0700 folder; `lsof -i -a -p <pid>` shows no network socket
+- verify: the menu-bar icon shows a badge and the menu names the assistant while one is connected
+- verify: after `claude mcp add`, `claude mcp list` shows Zeigefinger connected (needs the owner's go-ahead,
+  since it changes their Claude Code configuration)
+- verify: Core unit tests for the approval decisions, the socket path and top-left display frames
 
 ### Phase 9 — Assistant perception
 `context`, `read_ui`, `find`, `screenshot`; the Accessibility permission flow.
@@ -288,10 +310,15 @@ in-control outline on every display; Stop shortcut; pause on user mouse movement
 - verify: the Stop shortcut and moving the mouse end control before the next action runs
 - verify: typing into a secure text field is refused
 - verify: each action's summary is shown as the pointer's label while it runs
+- verify: approvals are keyed on the code signature of the process that started the relay; a script
+  claiming an approved assistant's name is asked for approval
 - verify: CPU stays below 2% while connected and idle
 
 ## Development notes
 
+- **Assistant bridge:** the app accepts only relays with its own code signature. After an ad-hoc
+  rebuild the running app refuses the new binary until it is relaunched; with `just dev-cert` the
+  signature stays stable across rebuilds.
 - **Signing:** run `just dev-cert` once. Builds are then signed with a stable self-signed identity,
   so Camera and Screen Recording grants survive rebuilds (D11). Without it, builds are signed ad-hoc
   and macOS asks again after every build. Clear grants with `just reset` to retest the prompts.

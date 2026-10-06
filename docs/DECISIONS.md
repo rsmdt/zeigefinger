@@ -207,7 +207,8 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   (Q8, D10).
 - **Open:** the Mac App Store (Q7, deferred with the stores) and the indicator, outline and Stop
   shortcut details (Q9–Q11). Interface: MCP over stdio; the app's own executable started with `mcp`
-  relays to the running app over XPC (no network port).
+  relays to the running app over a local Unix socket with a code-signature check
+  (no network port; XPC would need a launch agent).
 
 ## D24 — Official MCP Swift SDK, pinned to 0.12.1
 

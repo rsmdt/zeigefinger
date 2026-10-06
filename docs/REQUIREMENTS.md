@@ -112,7 +112,7 @@ and its finger.
 
 - **Opt-in:** off by default in every build; turned on in Settings. Assistants connect locally over
   MCP (stdio, through the app's own executable started with `mcp`), and
-  each one needs the user's approval the first time it connects.
+  each one needs the user's approval the first time it uses a tool.
 - **Seeing:** the assistant reads the UI structure of apps through macOS Accessibility (buttons,
   labels, positions) and takes screenshots as a fallback. Zeigefinger's own overlays never appear in
   what the assistant sees.
