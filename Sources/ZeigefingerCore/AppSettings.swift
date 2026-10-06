@@ -12,6 +12,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var zoomEnabled = false
     public var zoom = ZoomSettings()
     public var hiding = HidingSettings()
+    public var assistantEnabled = false
 
     public init() {}
 
@@ -29,6 +30,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         zoomEnabled = container.value(.zoomEnabled, default: defaults.zoomEnabled)
         zoom = container.value(.zoom, default: defaults.zoom)
         hiding = container.value(.hiding, default: defaults.hiding)
+        assistantEnabled = container.value(.assistantEnabled, default: defaults.assistantEnabled)
     }
 
     public static func decoded(from data: Data?) -> AppSettings {

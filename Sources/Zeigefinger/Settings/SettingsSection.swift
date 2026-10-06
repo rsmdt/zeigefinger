@@ -4,11 +4,13 @@ import SwiftUI
 enum SettingsSection: Hashable {
     case general
     case feature(Feature)
+    case assistant
 
     var title: String {
         switch self {
         case .general: "General"
         case .feature(let feature): feature.title
+        case .assistant: "Assistant"
         }
     }
 
@@ -16,6 +18,7 @@ enum SettingsSection: Hashable {
         switch self {
         case .general: "gearshape.fill"
         case .feature(let feature): feature.systemImage
+        case .assistant: "sparkles"
         }
     }
 
@@ -23,6 +26,7 @@ enum SettingsSection: Hashable {
         switch self {
         case .general: .gray
         case .feature(let feature): feature.tint
+        case .assistant: .purple
         }
     }
 }

@@ -5,6 +5,10 @@ public enum DisplayCoordinates {
         CGPoint(x: globalPoint.x - screenFrame.minX, y: globalPoint.y - screenFrame.minY)
     }
 
+    public static func topLeftFrame(_ frame: CGRect, primaryHeight: CGFloat) -> CGRect {
+        CGRect(x: frame.minX, y: primaryHeight - frame.maxY, width: frame.width, height: frame.height)
+    }
+
     public static func indexOfScreen(containing point: CGPoint, frames: [CGRect]) -> Int? {
         if let index = frames.firstIndex(where: { $0.contains(point) }) {
             return index

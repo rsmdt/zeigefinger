@@ -27,6 +27,7 @@ func customizedSettings() -> AppSettings {
     settings.zoom.level = 3.5
     settings.hiding.hidesWhenInactive = false
     settings.hiding.delay = 8
+    settings.assistantEnabled = true
     settings.hiding.hidesWhenTyping = false
     return settings
 }

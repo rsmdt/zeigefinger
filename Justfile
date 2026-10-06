@@ -135,6 +135,19 @@ tag new_version:
     git tag -a "v{{new_version}}" -m "{{app_name}} {{new_version}}"
     echo "Tagged v{{new_version}}"
 
+[doc("Talk MCP to the running app through `Zeigefinger mcp`: initialize, list tools, call context")]
+mcp-probe client="probe":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    {
+        printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"{{client}}","version":"1"}}}'
+        sleep 0.5
+        printf '%s\n' '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"context","arguments":{}}}'
+        sleep 2
+    } | {{app}}/Contents/MacOS/{{app_name}} mcp
+
 [doc("Reset all granted permissions for Zeigefinger")]
 reset:
     tccutil reset All {{bundle_id}}

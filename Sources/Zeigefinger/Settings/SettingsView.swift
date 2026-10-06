@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Bindable var store: SettingsStore
     @Bindable var status: SystemStatus
     @Bindable var navigation: SettingsNavigation
+    let assistant: AssistantController
 
     var body: some View {
         NavigationSplitView {
@@ -19,6 +20,9 @@ struct SettingsView: View {
                     ForEach(Feature.allCases, id: \.self) { feature in
                         SidebarRow(section: .feature(feature))
                     }
+                }
+                Section {
+                    SidebarRow(section: .assistant)
                 }
             }
             .navigationSplitViewColumnWidth(200)
@@ -48,6 +52,7 @@ struct SettingsView: View {
         case .feature(.spotlight): spotlightPane
         case .feature(.zoom): zoomPane
         case .feature(.webcam): webcamPane
+        case .assistant: AssistantSettingsPane(store: store, assistant: assistant)
         }
     }
 

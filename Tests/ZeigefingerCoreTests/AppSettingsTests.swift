@@ -9,6 +9,7 @@ import Testing
     #expect(!settings.spotlightEnabled)
     #expect(!settings.zoomEnabled)
     #expect(!settings.webcamEnabled)
+    #expect(!settings.assistantEnabled)
     #expect(settings.ripple.size == 64)
     #expect(settings.webcam.size == 200)
     #expect(settings.webcam.placement == .defaultPlacement)

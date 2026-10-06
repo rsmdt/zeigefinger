@@ -5,6 +5,7 @@ import ZeigefingerCore
 struct MenuContent: View {
     @Bindable var store: SettingsStore
     @Bindable var status: SystemStatus
+    let assistant: AssistantController
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -12,6 +13,10 @@ struct MenuContent: View {
             Toggle(feature.title, isOn: store.binding(feature.setting))
                 .globalKeyboardShortcut(feature.shortcut)
             FeatureProblemMenuItems(feature: feature, status: status)
+        }
+        if !assistant.connectedAssistants.isEmpty {
+            Divider()
+            Text("Assistant connected: \(Set(assistant.connectedAssistants).sorted().formatted(.list(type: .and)))")
         }
         Divider()
         Toggle("Start at Login", isOn: $status.startsAtLogin)

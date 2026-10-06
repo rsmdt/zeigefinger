@@ -23,3 +23,18 @@ private let externalLeft = CGRect(x: -1920, y: -300, width: 1920, height: 1080)
     let frames = [primary, externalAbove]
     #expect(DisplayCoordinates.indexOfScreen(containing: CGPoint(x: 500, y: externalAbove.maxY), frames: frames) == 1)
 }
+
+@Test func topLeftFrameOfThePrimaryDisplayStartsAtTheOrigin() {
+    let primary = CGRect(x: 0, y: 0, width: 1512, height: 982)
+    #expect(DisplayCoordinates.topLeftFrame(primary, primaryHeight: 982) == primary)
+}
+
+@Test func topLeftFrameFlipsDisplaysAboveAndBelowThePrimary() {
+    let above = CGRect(x: 200, y: 982, width: 1920, height: 1080)
+    let below = CGRect(x: -500, y: -900, width: 1600, height: 900)
+    #expect(
+        DisplayCoordinates.topLeftFrame(above, primaryHeight: 982)
+            == CGRect(x: 200, y: -1080, width: 1920, height: 1080))
+    #expect(
+        DisplayCoordinates.topLeftFrame(below, primaryHeight: 982) == CGRect(x: -500, y: 982, width: 1600, height: 900))
+}

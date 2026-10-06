@@ -24,6 +24,24 @@ enum MenuBarIcon {
         return image
     }()
 
+    static let assistantImage: NSImage = {
+        let image = NSImage(size: size, flipped: true) { rect in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.saveGState()
+            draw(in: context, rect: rect)
+            context.restoreGState()
+            let badge = CGRect(x: rect.maxX - 5.5, y: rect.maxY - 5.5, width: 5.5, height: 5.5)
+            context.setBlendMode(.clear)
+            context.fillEllipse(in: badge.insetBy(dx: -1.5, dy: -1.5))
+            context.setBlendMode(.normal)
+            context.setFillColor(NSColor.black.cgColor)
+            context.fillEllipse(in: badge)
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
+
     static func draw(in context: CGContext, rect: CGRect) {
         let scale = min(rect.width / designBounds.width, rect.height / designBounds.height)
         context.translateBy(x: rect.midX, y: rect.midY)
