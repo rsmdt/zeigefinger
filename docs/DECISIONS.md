@@ -78,6 +78,7 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
   and StoreKit then. No direct sales from a website.
 - **Why:** Setapp needs the same Developer ID + notarization as a direct download, but not the sandbox,
   and it handles payment, licensing and updates.
+- **Deferred:** all store releases wait until assistant mode (F9) is built (owner, Q8).
 - **Previously:** Direct download as a notarized DMG, with Sparkle 2 for updates.
 
 ## D11 — Self-signed development identity, ad-hoc fallback
@@ -134,16 +135,17 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Now:** Both workarounds are gone with Xcode's toolchain. Existing `@Observable` models for view
   state (`SettingsNavigation`, `SystemStatus`) stay; new UI may use `@State` where it fits.
 
-## D18 — Zeigefinger collects nothing; screen and camera never leave the Mac
+## D18 — Zeigefinger collects no data; services the user connects follow their own policies
 
-- **Decision:** Zeigefinger itself collects no data: no analytics, tracking or uploads. Screen, camera
-  and settings never leave the Mac. The only data sent is what the distribution store requires: the
-  Setapp Framework's usage reporting, which Setapp uses to share its revenue (D21). User-facing text
-  says "nothing you show leaves your Mac".
-- **Why:** "Offline" was meant as a privacy promise about what the user shows. A store that pays per
-  use needs to know that the app was used, but never what was on screen.
-- **Previously:** Network access only for license activation and update checks; before that, no
-  networking of any kind.
+- **Decision:** Zeigefinger itself collects no data: no analytics, tracking or uploads. Data leaves the
+  Mac only through services the user chooses: a connected AI assistant in assistant mode (F9) sends
+  what it requests to its provider, under that provider's privacy policy; a distribution store may
+  report usage (Setapp, D21). User-facing text states this plainly, the way other apps with AI
+  features do, and makes no stronger promise.
+- **Why:** Privacy is not what sets Zeigefinger apart (owner, Q6); assistant mode necessarily shares
+  what the assistant reads with its provider.
+- **Previously:** Screen, camera and settings never leave the Mac; before that, network access only
+  for license activation and update checks, and before that, no networking at all.
 
 ## D19 — Full-featured trial, then a free core
 
@@ -201,6 +203,8 @@ Decisions already made, with their reasons and rejected alternatives. Revisit on
 - **Why:** The owner wants a user to prompt an assistant and use Zeigefinger to navigate the computer.
   Pointing fits the app's purpose and keeps the user in charge; the Accessibility tree gives precise
   targets.
-- **Open:** the privacy wording (Q6), the Mac App Store (Q7), Setapp (Q8) and the indicator, outline
-  and Stop shortcut details (Q9–Q11). MCP through a bundled helper is the proposed interface, to be
-  confirmed in Phase 8.
+- **Settled since:** standard privacy wording (Q6, D18); assistant mode comes before any store release
+  (Q8, D10).
+- **Open:** the Mac App Store (Q7, deferred with the stores) and the indicator, outline and Stop
+  shortcut details (Q9–Q11). Interface: MCP over stdio; the app's own executable started with `mcp`
+  relays to the running app over XPC (no network port).

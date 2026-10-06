@@ -13,9 +13,9 @@ for the reasons behind the stack.
 | 3 — Webcam bubble | done |
 | 4 — Zoom | done (zoom anchors on the cursor, so the point under it stays fixed) |
 | 5 — Shortcuts + Settings polish | done (sidebar Settings with grouped cards; the sidebar gets Liquid Glass from macOS 26) |
-| 6 — Release on Setapp | in progress (6a done: `just app` builds universal; 6b–6d need a Developer ID certificate and the Setapp public key) |
+| 6 — Release on Setapp | deferred until assistant mode is built (6a done: `just app` builds universal) |
 | 7 — Onboarding | in progress (first-launch window and page order verified; Allow and Relaunch click-through not yet checked) |
-| 8 — Assistant bridge (F9) | planned |
+| 8 — Assistant bridge (F9) | next |
 | 9 — Assistant perception | planned |
 | 10 — Assistant pointing | planned |
 | 11 — Assistant acting | planned |
@@ -217,10 +217,14 @@ permissions page with Allow buttons.
 
 ### Assistant mode (F9, D23) — design
 An assistant connects through the Model Context Protocol (MCP), the way Claude Code connects to
-Claude in Chrome. Assumption to confirm in Phase 8: a small helper executable inside the app bundle
-speaks MCP over stdio (`claude mcp add zeigefinger …/Zeigefinger.app/Contents/MacOS/zeigefinger-mcp`)
-and talks to the running app over local IPC; the official Swift SDK (`modelcontextprotocol/swift-sdk`)
-is the first choice, a small hand-written JSON-RPC layer the fallback. No network port is opened.
+Claude in Chrome, over stdio: `claude mcp add zeigefinger -- …/Zeigefinger.app/Contents/MacOS/Zeigefinger mcp`.
+Started with `mcp`, the app's own executable shows no UI, speaks MCP on stdin/stdout and relays each
+call over XPC to the running menu-bar app, which does the work. The relay is needed because there is
+one Zeigefinger per Mac (overlays, pointer, global shortcuts), several sessions share it, and macOS
+attributes privacy permissions of a process started from a terminal to that terminal, so only the
+running app holds Accessibility and Screen Recording. No network port is opened. The official Swift
+SDK (`modelcontextprotocol/swift-sdk`) is the first choice, a small hand-written JSON-RPC layer the
+fallback; Phase 8 confirms it builds with `just`.
 
 The tools mirror Claude in Chrome's granularity:
 
@@ -240,18 +244,18 @@ Accessibility (top-left) ↔ AppKit coordinate conversion (`DisplayCoordinates`)
 machine (off → connected → pointing → in control → stopped), action validation (targets on a
 display, never a secure text field) and the tool schemas.
 
-Security: assistant mode off means every tool returns "disabled"; the app accepts IPC only from its
-own signed helper; each assistant is approved by the user on first connection; the Stop shortcut and
+Security: assistant mode off means every tool returns "disabled"; the app accepts XPC only from its
+own signed executable in `mcp` mode; each assistant is approved by the user on first connection; the Stop shortcut and
 user mouse movement take control back. These also limit prompt injection through on-screen text.
 
 ### Phase 8 — Assistant bridge
-Settings opt-in, helper executable, local IPC, per-assistant approval, menu-bar indicator.
+Settings opt-in, `mcp` relay mode of the app's executable, XPC link, per-assistant approval, menu-bar indicator.
 
 - verify: with assistant mode off, no permission prompt appears and every tool returns "disabled"
-- verify: `claude mcp add` with the helper, then `claude mcp list` shows Zeigefinger connected and its tools
+- verify: after `claude mcp add zeigefinger -- …/Zeigefinger mcp`, `claude mcp list` shows Zeigefinger connected and its tools
 - verify: the MCP Inspector (`npx @modelcontextprotocol/inspector`) lists and calls the tools
 - verify: the first connection asks the user to approve the assistant; a refusal sticks until changed in Settings
-- verify: a process other than the signed helper is refused by the app's IPC; `lsof -i -P -p <pid>` shows no listening port
+- verify: a process that isn't Zeigefinger's own signed executable is refused by the XPC link; `lsof -i -P -p <pid>` shows no listening port
 - verify: Core unit tests for the session state machine and tool schemas
 
 ### Phase 9 — Assistant perception

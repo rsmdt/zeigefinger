@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Zeigefinger: native macOS (26+) menu-bar app in Swift that draws cursor effects and a webcam bubble
-on top of the screen, so any full-screen share or recording includes them. Nothing the user shows leaves the Mac.
+on top of the screen, so any full-screen share or recording includes them.
 
 ## Read first
 
@@ -18,8 +18,8 @@ on top of the screen, so any full-screen share or recording includes them. Nothi
 - Pure logic (geometry, coordinate conversion, settings model) goes in `ZeigefingerCore` with
   Swift Testing unit tests. AppKit / SwiftUI / AVFoundation / ScreenCaptureKit code goes in `Zeigefinger`.
 - Draw with Core Animation layers; overlays and the webcam bubble are AppKit `NSPanel`s.
-- No data collection: no analytics, tracking or uploads; screen, camera and settings never leave the Mac.
-  The only data sent is the distribution store's required usage reporting (Setapp Framework, D18).
+- No data collection by Zeigefinger: no analytics, tracking or uploads. Data leaves the Mac only through
+  services the user connects: an AI assistant in assistant mode, or the store's usage reporting (D18).
 - Request a permission only when the feature that needs it is enabled, or when the user clicks Allow
   in the onboarding (D20).
 - Work phase by phase. A phase is done only when all its verify checks in `docs/PLAN.md` pass;

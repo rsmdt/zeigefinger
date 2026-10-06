@@ -13,8 +13,8 @@ Inspired by [Presentify](https://presentifyapp.com), but focused on two core fea
 
 ## Non-goals
 
-- No streaming, recording, uploading, analytics or tracking. Screen, camera and settings never leave
-  the Mac; the only data sent is the store's required usage reporting (Setapp, D18).
+- No analytics, tracking or uploads by Zeigefinger itself. Data leaves the Mac only through services
+  the user connects: an AI assistant in assistant mode, and the store's usage reporting (D18).
 - No annotation / drawing tools.
 - No integration with specific sharing apps.
 - Overlays are not visible when the user shares a single window or app instead of the whole screen;
@@ -110,7 +110,8 @@ Lets a coding assistant such as Claude Code use Zeigefinger to work with the who
 Claude in Chrome works with a browser tab. The user prompts the assistant; Zeigefinger is its eyes
 and its finger.
 
-- **Opt-in:** off by default in every build; turned on in Settings. Assistants connect locally, and
+- **Opt-in:** off by default in every build; turned on in Settings. Assistants connect locally over
+  MCP (stdio, through the app's own executable started with `mcp`), and
   each one needs the user's approval the first time it connects.
 - **Seeing:** the assistant reads the UI structure of apps through macOS Accessibility (buttons,
   labels, positions) and takes screenshots as a fallback. Zeigefinger's own overlays never appear in
@@ -144,7 +145,7 @@ and its finger.
   verified with `screencapture` and a QuickTime screen recording
 - CPU usage below 2% while moving the cursor with highlight enabled
 - No permission prompts for features the user has not enabled, except when asked for in the onboarding
-- Zeigefinger collects no data; the only data sent is the store's required usage reporting (D18)
+- Zeigefinger collects no data; data leaves the Mac only through services the user connects (D18)
 
 ## Success criteria
 
@@ -165,7 +166,7 @@ notarization, Setapp integration, final icon) is not part of this definition.
 6. **Permissions only when needed** — highlight, spotlight and ripple need none; the Camera prompt
    appears only when the webcam is turned on, the Screen Recording prompt only when zoom is turned on,
    or either one when the user clicks its Allow button in the onboarding.
-7. **Light and private** — under 2% CPU while the cursor moves; Zeigefinger collects no data, and nothing shown leaves the Mac.
+7. **Light and private** — under 2% CPU while the cursor moves; Zeigefinger collects no data.
 8. **Builds without an Xcode project** — `just app` produces a signed `Zeigefinger.app` that runs on
    macOS 26+, and `swift test` passes.
 
@@ -180,9 +181,9 @@ To be answered by the product owner before the phase that needs them.
 | Q3 | Can spotlight and zoom be active at the same time? | Phase 4 | Yes, both can be active; spotlight dims over the zoomed image |
 | Q4 | Webcam bubble with multiple displays: which screen does it start on, does its position persist, what happens when that display is disconnected? | Phase 3 | Starts bottom-right on the menu-bar display; display and position persist across relaunch; if that display is gone, it moves to the same corner on the menu-bar display |
 | Q5 | Default global shortcuts per feature | Phase 5 | Highlight ⌃⌥C (⌃⌥H is taken system-wide on the owner's Mac), spotlight ⌃⌥S, zoom ⌃⌥Z, webcam ⌃⌥W, click ripple ⌃⌥R; all rebindable |
-| Q6 | Privacy promise with assistant mode: the assistant sends what it reads and sees to its AI provider, so "nothing you show leaves your Mac" no longer holds once it is on. Proposed: "Zeigefinger sends nothing. If you connect an assistant, it sees only what it asks for, and only while assistant mode is on." | Phase 8 | |
-| Q7 | Mac App Store (D10): the App Sandbox blocks reading and controlling other apps through Accessibility. Ship the App Store version without assistant mode, or reconsider the App Store? | Before the App Store phase | |
-| Q8 | Ship Zeigefinger 1.0 to Setapp before assistant mode lands, and does Setapp accept assistant mode (it must be described in the listing)? | Phase 8 | |
+| Q6 | Privacy promise with assistant mode: the assistant sends what it reads and sees to its AI provider, so "nothing you show leaves your Mac" no longer holds once it is on. Proposed: "Zeigefinger sends nothing. If you connect an assistant, it sees only what it asks for, and only while assistant mode is on." | Phase 8 | Use the wording other apps with AI features use; privacy is no selling point. Zeigefinger collects no data; a connected assistant sends what it requests to its provider under that provider's privacy policy (D18) |
+| Q7 | Mac App Store (D10): the App Sandbox blocks reading and controlling other apps through Accessibility. Ship the App Store version without assistant mode, or reconsider the App Store? | Before the App Store phase | Deferred: all stores wait until assistant mode is built (Q8) |
+| Q8 | Ship Zeigefinger 1.0 to Setapp before assistant mode lands, and does Setapp accept assistant mode (it must be described in the listing)? | Phase 8 | Assistant mode comes before anything else; all store releases, Setapp included, are deferred |
 | Q9 | Indicator while the assistant is connected or pointing but not in control: a menu-bar badge only, or also a subtler outline? | Phase 10 | |
 | Q10 | Should the in-control outline also appear in the user's screen shares, so an audience sees that an assistant is in control? | Phase 11 | |
 | Q11 | Default Stop shortcut while the assistant is in control | Phase 11 | |
